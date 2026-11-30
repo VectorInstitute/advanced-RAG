@@ -138,6 +138,25 @@ all posted documents), streams to `outputs/documents/files/<NCT_ID>/<filename>`,
 uses temporary `.part` files, and skips existing files. The inventory CLI has
 no download switch and never calls this downloader.
 
+### Download Study PDFs
+
+Run the separate downloader after producing the study JSON:
+
+```bash
+python -m scripts.download_study_pdfs
+```
+
+It reads `outputs/scrape/roche_studies.json` without changing it and downloads
+all posted PDF types to `outputs/documents/files/<NCT_ID>/<filename>`. It derives
+CDN URLs even from older saved records that do not contain a `url` field. Existing
+files are skipped, failed downloads are reported, and the command exits nonzero
+if any downloads or document records fail. Retry the command to resume.
+
+Use `--dry-run` to list files without downloading, `--nct-id NCT04236141` to
+limit the run to a study (repeat the option for more), `--input` to choose a
+saved JSON array, `--output-dir` to change the destination, and `--delay` to
+change the default 0.5-second interval between download requests.
+
 ### Output Files
 
 Output folders are relative to the project, not the terminal's working directory:
@@ -147,6 +166,7 @@ Output folders are relative to the project, not the terminal's working directory
 | `outputs/scrape/` | Current study CSV, complete JSON and JSON Lines, and scrape summary |
 | `outputs/analysis/` | Recruiting studies, studies with results, and Phase 3 exports from `python -m scripts.analyze_studies` |
 | `outputs/rag/` | RAG documents from `python -m scripts.rag_prepare` |
+| `outputs/documents/` | Document inventory and downloaded PDFs, grouped by NCT ID |
 | `outputs/archive/` | Superseded exports kept for reference, not used as script inputs |
 
 Both downstream scripts read `outputs/scrape/roche_studies.json` by default.

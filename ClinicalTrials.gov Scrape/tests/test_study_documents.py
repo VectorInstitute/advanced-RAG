@@ -11,6 +11,7 @@ from scripts.study_documents import (
     build_inventory, document_record, download_documents, extract_documents,
     load_studies, save_inventory,
 )
+from scripts.download_study_pdfs import download_study_pdfs, main as download_main
 
 
 class StudyDocumentTests(unittest.TestCase):
@@ -93,6 +94,42 @@ class StudyDocumentTests(unittest.TestCase):
             path = Path(directory) / "studies.json"
             path.write_text(json.dumps([study, study]), encoding="utf-8")
             self.assertEqual(load_studies(path), {"NCT12345607": study})
+
+    def test_pdf_downloader_reads_saved_studies_and_skips_existing(self):
+        study = self.study()
+        study["protocolSection"] = {"identificationModule": {"nctId": "NCT12345607"}}
+        study["documentSection"]["largeDocumentModule"]["largeDocs"].append({"filename": "notes.txt"})
+        session = Mock()
+        response = Mock()
+        response.iter_content.return_value = [b"%PDF-test"]
+        session.get.return_value.__enter__ = Mock(return_value=response)
+        session.get.return_value.__exit__ = Mock(return_value=False)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "studies.json"
+            path.write_text(json.dumps([study]), encoding="utf-8")
+            with patch("scripts.download_study_pdfs.create_session") as create, patch("builtins.print"):
+                create.return_value.__enter__.return_value = session
+                self.assertEqual(download_main(["--input", str(path), "--output-dir", directory, "--delay", "0"]), 0)
+                self.assertEqual(download_main(["--input", str(path), "--output-dir", directory, "--delay", "0"]), 0)
+            self.assertEqual((Path(directory) / "files/NCT12345607/Prot_SAP_000.pdf").read_bytes(), b"%PDF-test")
+            self.assertEqual((Path(directory) / "files/NCT12345607/ICF_001.pdf").read_bytes(), b"%PDF-test")
+            self.assertEqual(session.get.call_count, 2)
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), [study])
+
+    def test_pdf_downloader_dry_run_and_continues_after_failure(self):
+        session = Mock()
+        studies = {"NCT12345607": self.study()}
+        with tempfile.TemporaryDirectory() as directory, patch("builtins.print"):
+            self.assertEqual(download_study_pdfs(studies, directory, session, dry_run=True), 0)
+            session.get.assert_not_called()
+            response = Mock()
+            response.__enter__ = Mock(return_value=response)
+            response.__exit__ = Mock(return_value=False)
+            response.iter_content.return_value = [b"%PDF-test"]
+            session.get.side_effect = [requests.HTTPError("failed"), response]
+            self.assertEqual(download_study_pdfs(studies, directory, session, delay=0), 1)
+            self.assertEqual(session.get.call_count, 2)
+            self.assertTrue((Path(directory) / "files/NCT12345607/ICF_001.pdf").exists())
 
 
 if __name__ == "__main__":
