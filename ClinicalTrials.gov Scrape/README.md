@@ -1,4 +1,4 @@
-# ClinicalTrials.gov API Scraper - Roche Studies
+# ClinicalTrials.gov API Pull - Roche Studies
 
 This project implements a scraper for clinical trials data from [ClinicalTrials.gov](https://clinicaltrials.gov) focusing on Roche-sponsored and Roche-adjacent studies using the official **ClinicalTrials.gov REST API v2**.
 
@@ -62,6 +62,10 @@ pip install requests
 cd "advanced-RAG\ClinicalTrials.gov Scrape"
 ```
 
+The project title is ClinicalTrials.gov API Pull. The directory can be renamed
+to `ClinicalTrials.gov API Pull` after releasing any Windows directory locks;
+all script output paths remain relative to this project directory.
+
 ## Project Layout
 
 - [scripts/](scripts/) - Scraper, analyzer, RAG preparation, and shared paths
@@ -90,6 +94,50 @@ This will:
 If a page fails or the number retrieved does not match the API's reported total,
 the command reports an incomplete scrape, exits nonzero, and leaves existing exports unchanged.
 
+### Document Availability Inventory
+
+After the study pull completes, query document metadata for every saved NCT ID:
+
+```bash
+python -m scripts.study_documents
+```
+
+This calls `GET https://clinicaltrials.gov/api/v2/studies/{NCT_ID}?format=json&fields=DocumentSection`.
+An empty JSON object or absent `documentSection.largeDocumentModule.largeDocs`
+means no posted large documents. HTTP failures and invalid responses are recorded
+as errors, not as absence; the command exits nonzero if any study failed.
+Transient API errors are retried, with a default 0.5-second delay between studies.
+
+Files under `outputs/documents/`:
+
+- `available_documents.csv`: one row per document, exact API filename, document
+  type/label, protocol/SAP/ICF flags, dates, size, CDN URL, and future download path.
+- `study_document_status.csv`: every NCT ID, availability, document count,
+  protocol availability, and any query error.
+- `document_inventory.json`: full document metadata and study statuses.
+
+URLs use `https://cdn.clinicaltrials.gov/large-docs/{LAST_2_DIGITS}/{NCT_ID}/{EXACT_FILENAME}`.
+Combined protocol/SAP files are included as protocols. Availability reflects API
+metadata only; CDN links are not checked and no PDFs are requested.
+
+For an immediate offline inventory of the existing study pull, or a targeted refresh:
+
+```bash
+python -m scripts.study_documents --source saved
+python -m scripts.study_documents --nct-id NCT12345678
+```
+
+`--input`, `--output-dir`, and `--delay` customize the input, export directory,
+and API pacing. Offline results reflect the saved study data, not current availability.
+Related documents here means posted `largeDocs`, not external reference URLs.
+
+The reusable `scripts.study_documents.download_documents` function returns a
+download plan by default. Future callers must explicitly pass `execute=True`
+to fetch files. It selects protocols by default (`protocols_only=False` selects
+all posted documents), streams to `outputs/documents/files/<NCT_ID>/<filename>`,
+uses temporary `.part` files, and skips existing files. The inventory CLI has
+no download switch and never calls this downloader.
+
 ### Output Files
 
 Output folders are relative to the project, not the terminal's working directory:
@@ -105,9 +153,12 @@ Both downstream scripts read `outputs/scrape/roche_studies.json` by default.
 Generated outputs are local and ignored by Git.
 
 #### `roche_studies.json`
-An array of unmodified study objects, including protocol, results, document and
+An array of study objects, including protocol, results, document and
 derived sections when returned by the API. Public contact metadata is retained.
-Document metadata is included; the scraper does not download linked files.
+Each valid `largeDocs` entry includes a generated CDN `url` alongside its original
+filename. The scraper does not download or verify linked files. Re-run the scraper
+to refresh existing JSON, JSON Lines, and CSV exports. Re-run the analysis and RAG
+scripts to refresh their outputs; they can also derive links from older saved JSON.
 
 #### `roche_studies.csv`
 One row per study with a fixed set of columns for identity, status, dates,
@@ -137,10 +188,11 @@ any summary value too long for Excel is replaced with a pointer to the full reco
 #### `roche_studies.jsonl`
 Each line is `{"NCT_ID":"NCT…","study":{...}}`. Join to the CSV using `NCT_ID`
 and read `study` for the original API paths, without the old CSV's `api.` prefix.
-The `study` object is unmodified: it preserves full eligibility text, intervention
+The `study` object preserves full eligibility text, intervention
 details and reported doses, protocol outcomes, posted results and adverse events,
 participant flow, baseline measures, document metadata, MeSH terms, secondary
-IDs, references, locations, and officials whenever the API supplies them.
+IDs, references, locations, and officials whenever the API supplies them. The
+only added field is the CDN `url` on valid document entries.
 
 ```python
 import csv

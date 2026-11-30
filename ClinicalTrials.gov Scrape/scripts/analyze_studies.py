@@ -17,8 +17,10 @@ from typing import List, Dict, Any
 
 if __package__:
     from .study_paths import ANALYSIS_DIR, STUDIES_JSON
+    from .study_documents import add_document_urls
 else:
     from study_paths import ANALYSIS_DIR, STUDIES_JSON
+    from study_documents import add_document_urls
 
 
 class RocheStudiesAnalyzer:
@@ -158,6 +160,7 @@ class RocheStudiesAnalyzer:
             "Study_Type": design.get("studyType", ""),
             "Lead_Sponsor": sponsor.get("leadSponsor", {}).get("name", ""),
             "Has_Results": study.get("hasResults", False),
+            "Document_URLs": add_document_urls(study),
         }
 
     def print_studies(self, studies: List[Dict[str, Any]], limit: int = 10):

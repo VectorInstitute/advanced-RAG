@@ -20,8 +20,10 @@ from collections import defaultdict
 
 if __package__:
     from .study_paths import RAG_DIR, STUDIES_JSON
+    from .study_documents import add_document_urls
 else:
     from study_paths import RAG_DIR, STUDIES_JSON
+    from study_documents import add_document_urls
 
 
 class RocheStudiesRAGPreparer:
@@ -228,9 +230,12 @@ class RocheStudiesRAGPreparer:
             conditions = protocol.get("conditionsModule", {})
 
             nct_id = identification.get("nctId", "")
+            document_urls = add_document_urls(study)
             
             # Create comprehensive text content
             content = self.extract_comprehensive_text(study)
+            if document_urls:
+                content += "\n" + "\n".join(f"Study Document: {url}" for url in document_urls)
             
             # Extract metadata for filtering
             metadata = {
@@ -244,6 +249,7 @@ class RocheStudiesRAGPreparer:
                 "conditions": conditions.get("conditions", []),
                 "enrollment": protocol.get("enrollmentModule", {}).get("enrollmentCount", 0),
                 "countries": protocol.get("contactsLocationsModule", {}).get("countries", []),
+                "document_urls": document_urls,
             }
             
             # Create document

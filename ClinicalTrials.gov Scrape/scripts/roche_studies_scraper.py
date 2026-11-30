@@ -28,8 +28,10 @@ from pathlib import Path
 
 if __package__:
     from .study_paths import SCRAPE_DIR
+    from .study_documents import add_document_urls
 else:
     from study_paths import SCRAPE_DIR
+    from study_documents import add_document_urls
 
 # API Configuration
 API_BASE_URL = "https://clinicaltrials.gov/api/v2"
@@ -170,6 +172,8 @@ class RocheStudiesScraper:
                 break
 
             studies = response["studies"]
+            for study in studies:
+                add_document_urls(study)
             all_studies.extend(studies)
 
             if page_num == 1 and "totalCount" in response:
@@ -271,6 +275,7 @@ class RocheStudiesScraper:
             "Locations_Count": len(locations),
             "Site_Statuses": [f"{status}: {count}" for status, count in sorted(site_statuses.items())],
             "Study_URL": f"https://clinicaltrials.gov/study/{nct_id}" if nct_id else "",
+            "Document_URLs": add_document_urls(study),
         }
 
     def save_to_json(self, filename: str = "roche_studies.json") -> Path:

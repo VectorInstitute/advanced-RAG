@@ -5,9 +5,54 @@ import unittest
 from unittest.mock import patch
 
 from scripts.roche_studies_scraper import RocheStudiesScraper
+from scripts.rag_prepare import RocheStudiesRAGPreparer
+from scripts.analyze_studies import RocheStudiesAnalyzer
 
 
 class StudyExportTests(unittest.TestCase):
+    def test_scrape_adds_document_urls_to_json_and_jsonl(self):
+        study = {
+            "protocolSection": {"identificationModule": {"nctId": "NCT00001021"}},
+            "documentSection": {"largeDocumentModule": {"largeDocs": [
+                {"filename": "Prot_000.pdf", "label": "Protocol"},
+                {"filename": "SAP final.pdf"},
+            ]}},
+        }
+        with tempfile.TemporaryDirectory() as output_dir:
+            scraper = RocheStudiesScraper(output_dir)
+            with patch.object(scraper, "fetch_studies_page", return_value={"studies": [study]}):
+                scraper.scrape_all_studies()
+            documents = study["documentSection"]["largeDocumentModule"]["largeDocs"]
+            self.assertEqual(documents[0]["url"],
+                             "https://cdn.clinicaltrials.gov/large-docs/21/NCT00001021/Prot_000.pdf")
+            self.assertEqual(documents[1]["url"],
+                             "https://cdn.clinicaltrials.gov/large-docs/21/NCT00001021/SAP%20final.pdf")
+            self.assertEqual(documents[0]["filename"], "Prot_000.pdf")
+            self.assertEqual(json.loads(scraper.save_to_json().read_text(encoding="utf-8")), [study])
+            self.assertEqual(json.loads(scraper.save_to_jsonl().read_text(encoding="utf-8"))["study"], study)
+
+    def test_rag_includes_urls_from_older_saved_records(self):
+        study = {
+            "protocolSection": {"identificationModule": {"nctId": "NCT00001021"}},
+            "documentSection": {"largeDocumentModule": {"largeDocs": [
+                {"filename": "Prot_000.pdf"}, {"filename": "../invalid.pdf"},
+            ]}},
+        }
+        with tempfile.TemporaryDirectory() as output_dir:
+            scraper = RocheStudiesScraper(output_dir)
+            scraper.all_studies = [study, {"protocolSection": {"identificationModule": {"nctId": "NCT00001022"}}}]
+            preparer = RocheStudiesRAGPreparer(str(scraper.save_to_json()))
+            with patch("builtins.print"):
+                documents = preparer.create_rag_documents()
+            url = "https://cdn.clinicaltrials.gov/large-docs/21/NCT00001021/Prot_000.pdf"
+            self.assertEqual(documents[0]["metadata"]["document_urls"], [url])
+            self.assertIn(f"Study Document: {url}", documents[0]["content"])
+            self.assertEqual(documents[1]["metadata"]["document_urls"], [])
+            with patch("builtins.print"):
+                self.assertEqual(scraper.extract_study_details(study)["Document_URLs"], [url])
+                analyzer = RocheStudiesAnalyzer(str(scraper.output_dir / "roche_studies.json"))
+                self.assertEqual(analyzer.get_study_summary(analyzer.studies[0])["Document_URLs"], [url])
+
     def test_csv_is_readable_and_jsonl_preserves_full_studies(self):
         criteria = 'Inclusion criteria:\n* Age 18 or older, with consent.\n\nExclusion criteria:\n* "Prior treatment".'
         study = {
