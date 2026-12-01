@@ -6,6 +6,9 @@ dist/
 wheels/
 *.egg-info
 
+# Data corpora
+/cache/
+
 # Virtual environments
 .venv
 
