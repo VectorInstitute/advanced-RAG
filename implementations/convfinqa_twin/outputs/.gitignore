@@ -1,0 +1,4 @@
+# Run outputs stay in each workspace (they would conflict on a shared main).
+*
+!.gitignore
+!.gitkeep

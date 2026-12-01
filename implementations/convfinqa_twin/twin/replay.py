@@ -19,6 +19,7 @@ from dataclasses import asdict, dataclass
 from .answer import ANSWER_SYSTEM, REWRITE_SYSTEM, answer_prompt, is_correct, parse_answer, rewrite_prompt
 from .data import ABSTAIN, Conversation, Page
 from .retrieval import SearchConfig, Searcher
+from .tracing import Tracer
 
 
 @dataclass
@@ -57,39 +58,49 @@ def _fmt(value: float | str) -> str:
     return "I don't know" if value == ABSTAIN else str(value)
 
 
-def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searcher, llm, cfg: TwinConfig) -> list[TurnRecord]:
+def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searcher, llm, cfg: TwinConfig,
+                     tracer: Tracer | None = None) -> list[TurnRecord]:
+    tracer = tracer or Tracer("off", {}, on=False)
     history: list[tuple[str, str]] = []
     records = []
     scope_key = conv.company if cfg.scope == "company" else "ALL"
     for t, turn in enumerate(conv.turns):
-        # 1. search query
-        if cfg.query == "raw":
-            query = turn.question
-        elif cfg.query == "history":
-            query = " ".join([q for q, _ in history] + [turn.question])
-        else:
-            query = llm(REWRITE_SYSTEM, rewrite_prompt(history, turn.question)).strip() if history else turn.question
-        # 2. retrieve
-        found = searcher.page_ranking(query, scope_key, cfg.search, pages=max(5, cfg.pages_in_prompt))
-        rank = found.index(conv.page_id) + 1 if conv.page_id in found else 0
-        # 3. answer
-        context = [pages[p].full_text() for p in found[: cfg.pages_in_prompt]]
-        reply = llm(ANSWER_SYSTEM[cfg.answer], answer_prompt(context, history, turn.question))
-        pred = parse_answer(reply, cfg.answer)
-        # 4. score
-        records.append(
-            TurnRecord(
+        with tracer.turn(conv.conv_id, t, turn.question, conv.is_null) as span:
+            # 1. search query
+            if cfg.query == "raw":
+                query = turn.question
+            elif cfg.query == "history":
+                query = " ".join([q for q, _ in history] + [turn.question])
+            elif history:
+                query = llm(REWRITE_SYSTEM, rewrite_prompt(history, turn.question), name="rewrite").strip()
+            else:
+                query = turn.question
+            # 2. retrieve
+            with tracer.step("search", as_type="retriever", input={"query": query, "scope": scope_key}) as step:
+                found = searcher.page_ranking(query, scope_key, cfg.search, pages=max(5, cfg.pages_in_prompt))
+                rank = found.index(conv.page_id) + 1 if conv.page_id in found else 0
+                if step is not None:
+                    step.update(output={"pages": found}, metadata={"gold_page": conv.page_id, "gold_page_rank": rank})
+            # 3. answer
+            context = [pages[p].full_text() for p in found[: cfg.pages_in_prompt]]
+            reply = llm(ANSWER_SYSTEM[cfg.answer], answer_prompt(context, history, turn.question), name="answer")
+            pred = parse_answer(reply, cfg.answer)
+            # 4. score
+            record = TurnRecord(
                 conv.conv_id, t, turn.question, query, conv.page_id, rank, 0 < rank <= cfg.pages_in_prompt, pred, turn.gold,
                 is_correct(pred, turn.gold), is_correct(pred, turn.gold, lenient=False), conv.is_null, reply,
             )
-        )
+            tracer.finish_turn(span, record)
+        records.append(record)
         history.append((turn.question, _fmt(pred)))
+    tracer.finish_conversation(conv.conv_id, records)
     return records
 
 
-def run_all(conversations, pages, searcher, llm, cfg: TwinConfig, workers: int = 8) -> list[TurnRecord]:
+def run_all(conversations, pages, searcher, llm, cfg: TwinConfig, workers: int = 8,
+            tracer: Tracer | None = None) -> list[TurnRecord]:
     with ThreadPoolExecutor(workers) as pool:
-        batches = pool.map(lambda c: run_conversation(c, pages, searcher, llm, cfg), conversations)
+        batches = pool.map(lambda c: run_conversation(c, pages, searcher, llm, cfg, tracer), conversations)
         return [r for batch in batches for r in batch]
 
 

@@ -14,3 +14,6 @@ uv run python implementations/convfinqa_twin/run_twin.py --tag baseline --query 
 
 Data: ConvFinQA, MIT licence, https://github.com/czyssrs/ConvFinQA. It is downloaded to
 `~/team/convfinqa` (outside the repo) on first use.
+
+Every real run is traced to Langfuse automatically when the workspace has Langfuse keys
+(one session per conversation, one trace per turn, scores attached). Add `--no-trace` to skip it.

@@ -24,9 +24,33 @@ from twin.data import load, make_null_conversations  # noqa: E402
 from twin.llm import LLM, FakeLLM  # noqa: E402
 from twin.replay import TwinConfig, as_rows, run_all, summarise  # noqa: E402
 from twin.retrieval import SearchConfig, Searcher, chunk_pages  # noqa: E402
+from twin.tracing import Tracer  # noqa: E402
 
 
 OUT = Path(__file__).parent / "outputs"
+
+
+def cost_fields(llm, conversations: int) -> dict:
+    """What this run cost: calls, tokens and dollars, priced at the key's rates.
+
+    Cached replies make no API call, so they cost $0 and only count as cached_calls.
+    """
+    cost = 0.0
+    if llm.live_calls:
+        try:
+            from aieng.advanced_rag import metering, spend
+
+            cost = spend.price(metering.default_meter()).total
+        except Exception:  # noqa: BLE001 - pricing is best-effort; fall back to Haiku list price
+            cost = (llm.input_tokens * 0.10 + llm.output_tokens * 0.50) / 1e6
+    return {
+        "model_calls": llm.live_calls,
+        "cached_calls": llm.cached_calls,
+        "input_tokens": llm.input_tokens,
+        "output_tokens": llm.output_tokens,
+        "cost_usd": round(cost, 4),
+        "cost_per_conversation_usd": round(cost / max(1, conversations), 5),
+    }
 
 
 def main() -> None:
@@ -45,7 +69,8 @@ def main() -> None:
     ap.add_argument("--model", default=None, help="override the generation model, e.g. claude-opus-5-5")
     ap.add_argument("--nulls", type=float, default=0.25, help="unanswerable questions, as a share of --n")
     ap.add_argument("--workers", type=int, default=8)
-    ap.add_argument("--dry-run", action="store_true", help="fake model: tests the plumbing for $0")
+    ap.add_argument("--dry-run", action="store_true", help="fake model: tests the plumbing for $0 (not traced)")
+    ap.add_argument("--no-trace", action="store_true", help="don't send this run to Langfuse")
     args = ap.parse_args()
 
     pages, conversations = load()
@@ -69,33 +94,47 @@ def main() -> None:
         search=SearchConfig(method=args.method, rerank=args.rerank),
     )
 
+    settings = dict(model=model, query=args.query, answer=args.answer, method=args.method, rerank=args.rerank,
+                    chunks=args.chunks, scope=args.scope, pages=args.pages, n=len(sample))
+    tracer = Tracer(args.tag, settings, on=not (args.dry_run or args.no_trace))
+    print("Langfuse tracing:", "ON" if tracer.on else "off")
+
     began = time.perf_counter()
-    records = run_all(sample + nulls, pages, searcher, llm, cfg, workers=args.workers)
+    records = run_all(sample + nulls, pages, searcher, llm, cfg, workers=args.workers, tracer=tracer)
     summary = summarise(records)
     summary.update(tag=args.tag, model=model, query=args.query, answer=args.answer, method=args.method,
                    rerank=args.rerank, chunks=args.chunks, scope=args.scope, pages=args.pages, n=len(sample),
                    seconds=round(time.perf_counter() - began, 1))
-    try:
-        from aieng.advanced_rag import metering, spend
-
-        summary["cost"] = spend.usage_line(metering.default_meter())
-    except Exception:  # noqa: BLE001 - cost line is best-effort
-        summary["cost"] = "n/a"
+    summary.update(cost_fields(llm, len(sample)))
 
     OUT.mkdir(exist_ok=True)
     (OUT / f"run_{args.tag}.json").write_text(json.dumps({"summary": summary, "turns": as_rows(records)}, indent=1))
     table = OUT / "results.csv"
-    new = not table.exists()
-    with table.open("a", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=list(summary))
-        if new:
-            writer.writeheader()
-        writer.writerow(summary)
+    rows = list(csv.DictReader(table.open())) if table.exists() else []
+    fields = list(dict.fromkeys([*(rows[0].keys() if rows else []), *summary]))  # old columns + any new ones
+    with table.open("w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows([*rows, summary])
+
+    link = tracer.finish_run(summary)
 
     width = max(len(k) for k in summary)
     for k, v in summary.items():
         print(f"{k:<{width}}  {v}")
     print(f"\nper-turn details: {OUT / f'run_{args.tag}.json'}\ncomparison table: {table}")
+    print(f"\nthis run cost ${summary['cost_usd']:.4f} "
+          f"({summary['model_calls']} model calls, {summary['cached_calls']} from cache at $0)")
+    if not args.dry_run:
+        try:
+            from aieng.advanced_rag import spend
+
+            print(spend.report())  # team key: budget left, spent so far
+        except Exception:  # noqa: BLE001
+            pass
+    if link:
+        print(f"Langfuse summary trace: {link}")
+        print(f"Langfuse conversations: Sessions view, filter tag = {args.tag}")
 
 
 if __name__ == "__main__":

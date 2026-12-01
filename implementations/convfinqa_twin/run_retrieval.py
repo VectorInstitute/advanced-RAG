@@ -20,6 +20,7 @@ from aieng.advanced_rag.evaluation import score_retrieval  # noqa: E402
 
 from twin.data import load  # noqa: E402
 from twin.retrieval import SearchConfig, Searcher, chunk_pages  # noqa: E402
+from twin.tracing import Tracer  # noqa: E402
 
 
 OUT = Path(__file__).parent / "outputs"
@@ -61,6 +62,7 @@ def main() -> None:
     ap.add_argument("--rerank", action="store_true")
     ap.add_argument("--k", type=int, default=3, help="pages handed to the model")
     ap.add_argument("--all", action="store_true", help="run the full comparison grid")
+    ap.add_argument("--no-trace", action="store_true", help="don't send scores to Langfuse")
     args = ap.parse_args()
 
     pages, conversations = load()
@@ -90,6 +92,9 @@ def main() -> None:
         res = evaluate(searchers[key], conversations, query, cfg, scope, k=args.k)
         row = {"chunks": chunks, "scope": scope, "method": method, "query": query, "rerank": rerank, **res}
         rows.append(row)
+        tag = f"search:{chunks}/{scope}/{method}/{query}" + ("+rerank" if rerank else "")
+        Tracer(tag, {"chunks": chunks, "scope": scope, "method": method, "query": query, "rerank": rerank},
+               on=not args.no_trace).finish_run(res)
         print(f"{chunks:12} {scope:8} {method:7} {query:8} rerank={rerank!s:5} "
               f"failure@{args.k}={res['failure_at_k']:.3f}  MRR={res['mrr']:.3f}  "
               f"{res['ms_per_question']} ms/q")
