@@ -33,6 +33,7 @@ import json
 import random
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pyarrow.compute as pc
@@ -42,6 +43,8 @@ import yaml
 from joblib import Parallel, delayed
 from sklearn.feature_extraction.text import HashingVectorizer
 
+
+Row = dict[str, Any]
 
 REPO = "onyx-dot-app/EnterpriseRAG-Bench"
 OUT_DIR = Path(__file__).resolve().parents[1] / "data" / "enterprise_rag_bench_subset"
@@ -125,11 +128,11 @@ def main() -> None:  # noqa: PLR0912, PLR0915 - linear build pipeline
     docs_path = args.documents or fetch("documents")
 
     # --- 1. questions + complete gold sets ----------------------------------------
-    by_type: dict[str, list[dict]] = {}
+    by_type: dict[str, list[Row]] = {}
     for q in sorted(questions, key=lambda q: q["question_id"]):
         by_type.setdefault(q["question_type"], []).append(q)
     gold: set[str] = set()
-    picked: list[dict] = []
+    picked: list[Row] = []
     order = sorted(QUOTAS, key=lambda t: -max(len(q["expected_doc_ids"]) for q in by_type[t]))
     for qtype in order:
         pool = by_type[qtype][:]
@@ -151,7 +154,7 @@ def main() -> None:  # noqa: PLR0912, PLR0915 - linear build pipeline
     all_ids, top = bm25_top(docs_path, [q["question"] for q in picked], BM25_POOL)
     cand_ids = {all_ids[i] for row in top for i in row} | gold
     # Fetch candidate texts (dedupe: the source repeats 4 doc_ids; keep the first).
-    cand: dict[str, dict] = {}
+    cand: dict[str, Row] = {}
     for d in pq.read_table(docs_path, filters=pc.field("doc_id").isin(sorted(cand_ids))).to_pylist():
         cand.setdefault(d["doc_id"], d)
 
@@ -173,14 +176,14 @@ def main() -> None:  # noqa: PLR0912, PLR0915 - linear build pipeline
 
     ranked: list[list[str]] = []
     for qi, q in enumerate(picked):
-        pool = list(dict.fromkeys(all_ids[i] for i in top[qi]))
-        bm25_rank = {d: r for r, d in enumerate(pool)}
-        sims = demb[[pos[d] for d in pool]] @ qemb[qi]
-        dense_rank = {pool[j]: r for r, j in enumerate(np.argsort(-sims))}
-        rrf = {d: 1 / (60 + bm25_rank[d]) + 1 / (60 + dense_rank[d]) for d in pool}
+        cand_pool = list(dict.fromkeys(all_ids[i] for i in top[qi]))
+        bm25_rank = {d: r for r, d in enumerate(cand_pool)}
+        sims = demb[[pos[d] for d in cand_pool]] @ qemb[qi]
+        dense_rank = {cand_pool[j]: r for r, j in enumerate(np.argsort(-sims))}
+        rrf = {d: 1 / (60 + bm25_rank[d]) + 1 / (60 + dense_rank[d]) for d in cand_pool}
         g = [pos[x] for x in q["expected_doc_ids"]]
         keep = []
-        for d in sorted(pool, key=lambda d: -rrf[d]):
+        for d in sorted(cand_pool, key=lambda d: -rrf[d]):
             if d in gold:
                 continue
             if g and float((demb[g] @ demb[pos[d]]).max()) >= NEAR_DUP_COS:
@@ -241,13 +244,13 @@ def main() -> None:  # noqa: PLR0912, PLR0915 - linear build pipeline
     print(json.dumps(manifest, indent=2))
 
 
-def _md(meta: dict, body: str) -> str:
+def _md(meta: Row, body: str) -> str:
     """Render a Markdown file with YAML frontmatter."""
     front = yaml.safe_dump(meta, sort_keys=False, allow_unicode=True, width=10_000)
     return f"---\n{front}---\n\n{body.rstrip()}\n"
 
 
-def write_markdown(out: Path, docs: list[dict], questions: list[dict], manifest: dict) -> None:
+def write_markdown(out: Path, docs: list[Row], questions: list[Row], manifest: Row) -> None:
     """Write one .md per document and per question, plus manifest.md.
 
     Metadata lives in YAML frontmatter; the body is plain Markdown. Question
@@ -269,7 +272,7 @@ def write_markdown(out: Path, docs: list[dict], questions: list[dict], manifest:
         body = f"## Question\n\n{q['question']}\n\n## Gold answer\n\n{q['gold_answer']}\n\n## Answer facts\n\n{facts}"
         (out / "questions" / f"{q['question_id']}.md").write_text(_md(meta, body))
 
-    def table(title: str, counts: dict) -> str:
+    def table(title: str, counts: dict[str, int]) -> str:
         rows = "\n".join(f"| {k} | {v} |" for k, v in sorted(counts.items(), key=lambda kv: -kv[1]))
         return f"## {title}\n\n| | count |\n|---|---|\n{rows}"
 
