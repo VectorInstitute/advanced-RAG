@@ -105,14 +105,16 @@ Rules:
 
 ## Step 0: Set up (everyone, ~15 min)
 
-Our team repo is [jb1998/advanced-RAG-BMO3](https://github.com/jb1998/advanced-RAG-BMO3).
+Our team repo is [jb1998/advanced-RAG-BMO3](https://github.com/jb1998/advanced-RAG-BMO3). **Everyone works on its `main` branch.**
 
 ```mermaid
 flowchart LR
-    R["jb1998/advanced-RAG-BMO3"] --> B["Branch: team-convfinqa"]
-    B -- "git pull" --> W["Each teammate's workspace"]
-    W -- "git push" --> B
+    V["VectorInstitute/advanced-RAG<br/>remote: origin"] -. "workspace starts here" .-> W["Your workspace"]
+    R["jb1998/advanced-RAG-BMO3 main<br/>remote: fork"] -- "git pull" --> W
+    W -- "git push" --> R
 ```
+
+Every workspace starts pointing at Vector's repo. Steps 3–4 point yours at the team repo instead. Each person does this once, in their own workspace.
 
 1. Open your workspace → **JupyterLab** → run `implementations/getting_started/00_environment_check.ipynb` with the **Advanced RAG Bootcamp** kernel. Everything should say PASS (a Langfuse WARN is fine).
 2. **Repo owner** adds the team under Settings → Collaborators. Everyone accepts the GitHub invite.
@@ -121,23 +123,14 @@ flowchart LR
 ```bash
 cd ~/advanced-RAG
 git remote add fork git@github.com:jb1998/advanced-RAG-BMO3.git
-```
-
-4. **Repo owner** creates the team branch:
-
-```bash
-git switch -c team-convfinqa
-git push -u fork team-convfinqa
-```
-
-5. **Everyone else**:
-
-```bash
 git fetch fork
-git switch team-convfinqa
+git switch -c team --track fork/main
 ```
 
-6. **Everyone**: check your key can use the model. In a notebook:
+Check: `ls docs` shows `bmo3-build-plan.md`. From now on, `git pull` and `git push` go to the team repo's `main`.
+
+4. **If `git fetch fork` says `Permission denied (publickey)`**: run `coder publickey`, add the `ssh-ed25519 ...` line at [github.com/settings/ssh/new](https://github.com/settings/ssh/new), then run `git fetch fork` again. (Plain `ssh -T git@github.com` always fails in a workspace; test with `git fetch fork` instead.)
+5. **Everyone**: check your key can use the model. In a notebook:
 
 ```python
 from aieng.advanced_rag.models import choose_models
@@ -145,6 +138,13 @@ choose_models("anthropic", show=True)
 ```
 
 It should print prices and the budget. A 403 error means the model isn't granted to your key, so use `"onprem"` instead.
+
+**Working on a shared `main`:**
+
+- Run `git pull` before you start and before you push.
+- Commit small and push often.
+- Put your own experiments in a notebook named with your initials (for example `convfinqa_twin/jj_baseline.ipynb`), so two people never edit the same file.
+- Never `git add .`: add files by name, so data and scratch files stay out.
 
 **Where things live:**
 
@@ -181,7 +181,7 @@ git push
 2. **Everyone else**:
 
 ```bash
-cd ~/advanced-RAG && git pull fork team-convfinqa
+cd ~/advanced-RAG && git pull
 ```
 
 3. **Everyone**: run the checks. The first run downloads the data to `~/team/convfinqa`.
@@ -296,6 +296,8 @@ Changes 3–5 affect search only, so test them free first:
 ```bash
 uv run python implementations/convfinqa_twin/run_retrieval.py --all
 ```
+
+**Sharing results on `main`:** every workspace writes its own `outputs/results.csv`. Don't commit `outputs/`: two pairs pushing the same file will conflict. Instead, each pair copies its rows into the team results table (a shared sheet or the tracker) once a day. Code changes, such as a prompt edit in `twin/answer.py`, do go to `main`: `git pull`, commit, `git push`.
 
 **Final run (end of Day 2):** run the baseline and the best setup on all 421 conversations with `--n 421`.
 
