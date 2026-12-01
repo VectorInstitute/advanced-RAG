@@ -1,0 +1,7 @@
+wget --content-disposition -P /home/coder/data \
+  "https://huggingface.co/datasets/yixuantt/MultiHopRAG/resolve/main/MultiHopRAG.json?download=true" \
+  "https://huggingface.co/datasets/yixuantt/MultiHopRAG/resolve/main/README.md?download=true" \
+  "https://huggingface.co/datasets/yixuantt/MultiHopRAG/resolve/main/corpus.json?download=true"
+  
+
+  testing that my git-push is fixed4life
