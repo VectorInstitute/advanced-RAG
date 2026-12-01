@@ -103,6 +103,55 @@ Rules:
 2. Change one thing at a time.
 3. After each run, read 10 wrong answers and note why they failed.
 
+## 3-day plan at a glance
+
+Days 1–2 are for building and testing. Day 3 is only for presentation prep: no new experiments.
+
+```mermaid
+timeline
+    title Build days
+    Day 1 - Baseline : Setup and code, Steps 0–1 : Search scores, Step 2 : Baseline run and failure buckets, Step 3
+    Day 2 - Improve : Each pair runs its changes : Combine winners into one best setup : Final runs on all 421 conversations
+    Day 3 - Present : Results and method slides : Lessons learned : Practice run of the presentation
+```
+
+### Who does what (all three days)
+
+Six people, three pairs. Each pair owns one area for all three days.
+
+```mermaid
+flowchart LR
+    T["Team of 6"] --> A["Pair A<br/>Question rewrite + calculator<br/>changes 1–2"]
+    T --> B["Pair B<br/>Search<br/>changes 3–5"]
+    T --> C["Pair C<br/>I don't know + model size<br/>Step 5, change 6, tracker"]
+```
+
+| Pair | Members | Owns |
+| --- | --- | --- |
+| A | ___ and ___ | Change 1 (rewrite), change 2 (calculator) |
+| B | ___ and ___ | Changes 3–5 (hybrid, reranker, table-aware chunks) |
+| C | ___ and ___ | Step 5 ("I don't know"), change 6 (model size), tracker slides |
+
+---
+
+# Day 1 · Baseline · Steps 0–3
+
+> [!NOTE]
+> **Today's goal:** everyone set up, code in the repo, a baseline score and search scores to beat.
+
+## Day 1: who does what
+
+| Who | Task | Done when |
+| --- | --- | --- |
+| Everyone (morning) | Step 0: setup | Environment check passes |
+| Pair A | Step 1: add the code and push | Teammates can `git pull` it |
+| Everyone else | Step 1, part 3: `git pull` and run the checks | `3 passed` and `1806 pages…` |
+| Pair A | Step 3: dry run, then baseline; post the summary table in the team chat | `baseline` row in `results.csv`; team has the numbers |
+| Pair B | Step 2: `run_retrieval.py --all`, plus `--rerank`; post the best line | Search scores shared |
+| Pair C | Step 3 part 3: with Pair A (screen share, or Pair A opens `outputs/run_baseline.json`), sort 10 failures into buckets | Buckets shared |
+| Pair C | Fill in the tracker slides from **Tracker text** at the bottom; write the Day 1 report | Slides updated |
+| Everyone (end of day, 15 min) | Agree which changes to run first, from the buckets and search scores | Order set for Day 2 |
+
 ## Step 0: Set up (everyone, ~10 min)
 
 Our team repo is [jb1998/advanced-RAG-BMO3](https://github.com/jb1998/advanced-RAG-BMO3). **Everyone works on `main`.**
@@ -265,6 +314,35 @@ The biggest bucket tells us which change to try first.
 
 Every run adds a row to `outputs/results.csv`. Repeat runs reuse cached model replies, so they're free.
 
+> [!IMPORTANT]
+> **End of Day 1: done when**
+>
+> - Everyone passed Step 0 and can `git pull` the code
+> - `baseline` row exists in Pair A's `results.csv`, and the team has seen it
+> - Pair B shared the best search setup (lowest `failure@3`)
+> - Failure buckets shared; Day 2 change order agreed
+> - Tracker slides and Day 1 report updated
+
+
+---
+
+# Day 2 · Improve · Steps 4–5
+
+> [!NOTE]
+> **Today's goal:** measure 2–3 changes against the baseline and freeze the final numbers.
+
+## Day 2: who does what
+
+| Who | Task | Done when |
+| --- | --- | --- |
+| Pair A | Changes 1 and 2 on `--n 100` | Rows in `results.csv` |
+| Pair B | Best search setup (changes 3–5) in the full pipeline on `--n 100` | Rows in `results.csv` |
+| Pair C | Step 5 abstention tuning; change 6 model comparison | Rows in `results.csv` |
+| Everyone (afternoon) | Combine the winning changes into one best setup | One `best` command agreed |
+| Everyone (end of day) | Final runs: baseline and best, `--n 421`; Day 2 report | Final numbers frozen |
+
+Stretch goal, only if the final runs are done: all-pages search (`--scope global`) or the agent.
+
 ## Step 4: Try the changes, one at a time
 
 ```mermaid
@@ -325,58 +403,24 @@ Read two numbers together:
 
 If abstention is low, make the "I don't know" rule stronger in `_RULES` in `twin/answer.py` and rerun. A good change raises abstention without raising false abstention much.
 
-## 3-day plan
+> [!IMPORTANT]
+> **End of Day 2: done when**
+>
+> - Every change run on `--n 100`, each pair's rows copied into the team results table
+> - One best setup agreed (one `run_twin.py` command)
+> - Final runs done: baseline and best on `--n 421`
+> - Numbers frozen: no new experiments after today
+> - Day 2 report updated
 
-Days 1–2 are for building and testing. Day 3 is only for presentation prep: no new experiments.
 
-```mermaid
-timeline
-    title Build days
-    Day 1 - Baseline : Setup and code, Steps 0–1 : Search scores, Step 2 : Baseline run and failure buckets, Step 3
-    Day 2 - Improve : Each pair runs its changes : Combine winners into one best setup : Final runs on all 421 conversations
-    Day 3 - Present : Results and method slides : Lessons learned : Practice run of the presentation
-```
+---
 
-### Who does what
+# Day 3 · Present · no new experiments
 
-Six people, three pairs. Each pair owns one area for all three days.
+> [!NOTE]
+> **Today's goal:** turn the frozen numbers into a clear presentation.
 
-```mermaid
-flowchart LR
-    T["Team of 6"] --> A["Pair A<br/>Question rewrite + calculator<br/>changes 1–2"]
-    T --> B["Pair B<br/>Search<br/>changes 3–5"]
-    T --> C["Pair C<br/>I don't know + model size<br/>Step 5, change 6, tracker"]
-```
-
-| Pair | Members | Owns |
-| --- | --- | --- |
-| A | ___ and ___ | Change 1 (rewrite), change 2 (calculator) |
-| B | ___ and ___ | Changes 3–5 (hybrid, reranker, table-aware chunks) |
-| C | ___ and ___ | Step 5 ("I don't know"), change 6 (model size), tracker slides |
-
-### Day 1: Baseline
-
-| Who | Task | Done when |
-| --- | --- | --- |
-| Everyone (morning) | Step 0: setup | Environment check passes |
-| Pair A | Step 1: add the code and push; then Step 3 baseline run | `baseline` row in `results.csv` |
-| Pair B | Step 2: `run_retrieval.py --all`, plus `--rerank` | Search scores saved |
-| Pair C | Step 3: sort 10 baseline failures into buckets; Day 1 report | Buckets shared; report slide done |
-| Everyone (end of day, 15 min) | Agree which changes to run first, from the buckets | Order set for Day 2 |
-
-### Day 2: Improve
-
-| Who | Task | Done when |
-| --- | --- | --- |
-| Pair A | Changes 1 and 2 on `--n 100` | Rows in `results.csv` |
-| Pair B | Best search setup (changes 3–5) in the full pipeline on `--n 100` | Rows in `results.csv` |
-| Pair C | Step 5 abstention tuning; change 6 model comparison | Rows in `results.csv` |
-| Everyone (afternoon) | Combine the winning changes into one best setup | One `best` command agreed |
-| Everyone (end of day) | Final runs: baseline and best, `--n 421`; Day 2 report | Final numbers frozen |
-
-Stretch goal, only if the final runs are done: all-pages search (`--scope global`) or the agent.
-
-### Day 3: Present (no new experiments)
+## Day 3: who does what
 
 | Who | Task |
 | --- | --- |
@@ -385,7 +429,20 @@ Stretch goal, only if the final runs are done: all-pages search (`--scope global
 | Pair C | Problem slide (business need, digital twin), lessons learned, Day 3 report |
 | Everyone (afternoon) | Practice the full presentation once, timed |
 
-### Tracker text (copy into the slides)
+
+> [!IMPORTANT]
+> **End of Day 3: done when**
+>
+> - Slides done: problem, pipeline, results table, what each change did, lessons learned
+> - Presentation practised once, timed
+> - Day 3 report updated
+
+
+---
+
+# Reference
+
+## Tracker text (copy into the slides)
 
 **Learn Day 2 → Experiment design**
 
