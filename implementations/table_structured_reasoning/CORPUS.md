@@ -45,8 +45,8 @@ pdfs/<doc_name>.pdf   84 files, 165.5 MB, digests in corpora/financebench.py
 including a file already in the cache. A changed upstream file fails with
 `ChecksumMismatchError`. The loader never reads a moving reference such as `main`.
 
-Evidence page numbers are zero-based: the smallest in the sample is 0 and the
-largest is 303. Pages on `FinanceQuery.gold_pages` keep that base.
+Evidence page numbers are zero-based: the smallest in the sample is page 0 and the
+largest is page 303. Pages on `FinanceQuery.gold_pages` keep that base.
 
 ### Attribution
 

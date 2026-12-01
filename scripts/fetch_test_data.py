@@ -14,12 +14,17 @@ here rather than moving a figure. The embedding model comes from the Hugging
 Face Hub without the ONNX, OpenVINO, and framework-duplicate weights that
 sentence-transformers does not read, which is most of the repository's bytes.
 
+It also fetches the FinanceBench annotations, pinned by commit and SHA-256.
+RI #3's ``implementations/table_structured_reasoning/tests/test_outputs.py``
+compares the RI's committed files with them, so that no reference value or
+question text is committed, and fails in CI when they are missing.
+
 ``huggingface_hub`` comes with the package's ``local`` extra and ``fastembed`` with
 ``representations``, so run this from an environment synced with ``--all-extras``.
 
 Examples
 --------
-Fetch both, then run the guards::
+Fetch the data, then run the guards::
 
     $ python scripts/fetch_test_data.py
     $ cd aieng-advanced-rag
@@ -32,6 +37,8 @@ import sys
 
 from aieng.advanced_rag.corpora.cuad import fetch_cuad_test
 from aieng.advanced_rag.corpora.download import EMBEDDING_MODEL, fetch_embedding_model
+from aieng.advanced_rag.corpora.financebench import FINANCEBENCH_OPEN_SOURCE
+from aieng.advanced_rag.corpora.sources import fetch
 from aieng.advanced_rag.retrieval.representations import (
     FastembedColbertEncoder,
     FastembedSparseEncoder,
@@ -43,7 +50,7 @@ from aieng.advanced_rag.retrieval.representations import (
 
 
 def main() -> int:
-    """Fetch both datasets and print where each landed. Return an exit status."""
+    """Fetch each dataset and model and print where it landed. Return an exit status."""
     print(f"cuad test split: {fetch_cuad_test()}")
     # The revision is printed so a figure that drifts can be traced to a changed
     # snapshot of the model rather than to the code under test.
@@ -53,6 +60,7 @@ def main() -> int:
     FastembedSparseEncoder()
     FastembedColbertEncoder()
     print("splade and colbert models fetched")
+    print(f"financebench annotations: {fetch(FINANCEBENCH_OPEN_SOURCE)}")
     return 0
 
 
