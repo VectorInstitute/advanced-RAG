@@ -104,6 +104,12 @@ jobs:
           # and never runs the proxy. The fix is 1.95.0, and graphrag 3.1.0 caps
           # litellm below it, as for PYSEC-2026-4066. Remove this ignore when
           # graphrag allows a patched litellm.
+          #
+          # CVE-2026-126360: quadratic regex backtracking in opentelemetry-api's
+          # TraceContextTextMapPropagator.extract() on a crafted inbound traceparent.
+          # As with CVE-2026-114603, this project extracts no inbound trace context;
+          # the fix is 1.45.2 and google-adk caps opentelemetry-api at 1.42.1.
+          # Remove this ignore when google-adk raises that cap.
           ignore-vulns: |
             GHSA-xm59-rqc7-hhvf
             PYSEC-2026-4066
@@ -112,3 +118,4 @@ jobs:
             PYSEC-2026-3740
             CVE-2026-114603
             GHSA-g5ff-637f-6q2m
+            CVE-2026-126360
