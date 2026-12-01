@@ -1,0 +1,8 @@
+{
+  "status": "approved",
+  "scope": "multihop-rag-articles",
+  "reference": "<where the permission is recorded, e.g. legal ticket number or agreement name and date>",
+  "url": "https://huggingface.co/datasets/yixuantt/MultiHopRAG/resolve/<40-character commit>/corpus.json",
+  "sha256": "<64-character SHA-256 of that corpus.json>",
+  "redistribution": "<what the approval lets you share, e.g. internal use only, no article text in outputs>"
+}
