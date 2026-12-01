@@ -1,0 +1,121 @@
+"""The digital twin loop: replay each scripted conversation, turn by turn, and score it.
+
+For every turn:
+  1. build the search query      (raw | history | rewrite)
+  2. find pages                  (Searcher, scoped to the company)
+  3. answer from the top pages   (direct | program)
+  4. score against the gold answer
+
+The system sees its OWN earlier answers, not the gold ones, the way a real
+chat works. So one early mistake can spoil the rest of the conversation, and
+conversation accuracy shows that.
+"""
+
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
+
+from .answer import ANSWER_SYSTEM, REWRITE_SYSTEM, answer_prompt, is_correct, parse_answer, rewrite_prompt
+from .data import ABSTAIN, Conversation, Page
+from .retrieval import SearchConfig, Searcher
+
+
+@dataclass
+class TwinConfig:
+    query: str = "rewrite"  # raw | history | rewrite
+    answer: str = "program"  # direct | program
+    scope: str = "company"  # company | global
+    pages_in_prompt: int = 3
+    search: SearchConfig = None  # type: ignore[assignment]
+
+    def __post_init__(self) -> None:
+        if self.search is None:
+            self.search = SearchConfig()
+
+
+@dataclass
+class TurnRecord:
+    conv_id: str
+    turn: int
+    question: str
+    search_query: str
+    gold_page: str
+    gold_page_rank: int  # 1-based rank among retrieved pages, 0 = not retrieved
+    in_prompt: bool  # was the gold page among the pages pasted into the prompt?
+    pred: float | str
+    gold: float | str
+    correct: bool
+    correct_strict: bool
+    is_null: bool
+    raw_reply: str
+
+
+def _fmt(value: float | str) -> str:
+    if isinstance(value, float):
+        return f"{value:.5g}"
+    return "I don't know" if value == ABSTAIN else str(value)
+
+
+def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searcher, llm, cfg: TwinConfig) -> list[TurnRecord]:
+    history: list[tuple[str, str]] = []
+    records = []
+    scope_key = conv.company if cfg.scope == "company" else "ALL"
+    for t, turn in enumerate(conv.turns):
+        # 1. search query
+        if cfg.query == "raw":
+            query = turn.question
+        elif cfg.query == "history":
+            query = " ".join([q for q, _ in history] + [turn.question])
+        else:
+            query = llm(REWRITE_SYSTEM, rewrite_prompt(history, turn.question)).strip() if history else turn.question
+        # 2. retrieve
+        found = searcher.page_ranking(query, scope_key, cfg.search, pages=max(5, cfg.pages_in_prompt))
+        rank = found.index(conv.page_id) + 1 if conv.page_id in found else 0
+        # 3. answer
+        context = [pages[p].full_text() for p in found[: cfg.pages_in_prompt]]
+        reply = llm(ANSWER_SYSTEM[cfg.answer], answer_prompt(context, history, turn.question))
+        pred = parse_answer(reply, cfg.answer)
+        # 4. score
+        records.append(
+            TurnRecord(
+                conv.conv_id, t, turn.question, query, conv.page_id, rank, 0 < rank <= cfg.pages_in_prompt, pred, turn.gold,
+                is_correct(pred, turn.gold), is_correct(pred, turn.gold, lenient=False), conv.is_null, reply,
+            )
+        )
+        history.append((turn.question, _fmt(pred)))
+    return records
+
+
+def run_all(conversations, pages, searcher, llm, cfg: TwinConfig, workers: int = 8) -> list[TurnRecord]:
+    with ThreadPoolExecutor(workers) as pool:
+        batches = pool.map(lambda c: run_conversation(c, pages, searcher, llm, cfg), conversations)
+        return [r for batch in batches for r in batch]
+
+
+def summarise(records: list[TurnRecord]) -> dict:
+    ans = [r for r in records if not r.is_null]
+    nul = [r for r in records if r.is_null]
+    convs: dict[str, list[TurnRecord]] = {}
+    for r in ans:
+        convs.setdefault(r.conv_id, []).append(r)
+
+    def share(xs, cond):
+        return round(sum(1 for x in xs if cond(x)) / len(xs), 4) if xs else None
+
+    return {
+        "turns": len(ans),
+        "conversations": len(convs),
+        "retrieval_failure": share(ans, lambda r: not r.in_prompt),  # gold page not in the prompt
+        "mrr": round(sum(1 / r.gold_page_rank for r in ans if r.gold_page_rank) / len(ans), 4) if ans else None,
+        "turn_accuracy": share(ans, lambda r: r.correct),
+        "turn_accuracy_strict": share(ans, lambda r: r.correct_strict),
+        "conversation_accuracy": share(list(convs.values()), lambda rs: all(r.correct for r in rs)),
+        "false_abstention": share(ans, lambda r: r.pred == ABSTAIN),
+        "null_questions": len(nul),
+        "abstention_on_unanswerable": share(nul, lambda r: r.pred == ABSTAIN),
+    }
+
+
+def as_rows(records: list[TurnRecord]) -> list[dict]:
+    return [asdict(r) for r in records]
