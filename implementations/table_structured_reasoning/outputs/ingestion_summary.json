@@ -1,4 +1,10 @@
 {
+  "produced_by": {
+    "model": null,
+    "model_calls": 0,
+    "producer": "ingest_financebench.py --summarise",
+    "note": "Docling parsing statistics for each filing; no chat model is called."
+  },
   "parser_version": 1,
   "documents": 84,
   "pages": 11678,

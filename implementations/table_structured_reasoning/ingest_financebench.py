@@ -116,7 +116,15 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.summarise is not None:
         summary = summarise(args.root or default_root())
-        args.summarise.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        produced_by = {
+            "model": None,
+            "model_calls": 0,
+            "producer": "ingest_financebench.py --summarise",
+            "note": "Docling parsing statistics for each filing; no chat model is called.",
+        }
+        args.summarise.write_text(
+            json.dumps({"produced_by": produced_by, **summary}, indent=2) + "\n", encoding="utf-8"
+        )
         print(
             f"{summary['documents']} documents, {summary['pages']} pages, "
             f"{summary['tables']} tables, {summary['failures']} failures"

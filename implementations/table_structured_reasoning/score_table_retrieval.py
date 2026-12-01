@@ -161,7 +161,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"{attached['cell_recoverable_rate']} of cells recoverable"
         )
     if args.out is not None:
-        args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        produced_by = {
+            "model": None,
+            "model_calls": 0,
+            "embeddings": EMBEDDER,
+            "producer": "score_table_retrieval.py",
+            "note": "BM25 and local dense retrieval scores and table-cell attachment; no chat model is called.",
+        }
+        args.out.write_text(json.dumps({"produced_by": produced_by, **result}, indent=2) + "\n", encoding="utf-8")
     return 0
 
 

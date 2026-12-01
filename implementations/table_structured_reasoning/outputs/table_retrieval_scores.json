@@ -1,4 +1,11 @@
 {
+  "produced_by": {
+    "model": null,
+    "model_calls": 0,
+    "embeddings": "BAAI/bge-small-en-v1.5",
+    "producer": "score_table_retrieval.py",
+    "note": "BM25 and local dense retrieval scores and table-cell attachment; no chat model is called."
+  },
   "plain": {
     "strategy": "plain",
     "filings": 84,

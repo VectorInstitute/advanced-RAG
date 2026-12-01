@@ -1,0 +1,5450 @@
+{
+ "produced_by": {
+  "model": null,
+  "model_calls": 0,
+  "embeddings": "BAAI/bge-small-en-v1.5",
+  "device": "cuda",
+  "producer": "paired_retrieval.py report",
+  "note": "BM25 and local dense retrieval; no chat model is called."
+ },
+ "paired": true,
+ "k": 10,
+ "budget_chars": 12000,
+ "queries": 150,
+ "chunks": {
+  "plain": 41401,
+  "table_aware": 53715
+ },
+ "max_chars": 1200,
+ "rankings": {
+  "plain": "39b54de11ae9bcda24e1581121507d34b372f95b9309bcf2b9cbab3d362e39ac",
+  "table_aware": "16a0add5bc223ef2d65d323d721aba049f36ea6eac74e473aca5ca349a88ce3e"
+ },
+ "bootstrap": {
+  "samples": 10000,
+  "seed": 0,
+  "confidence": 0.95
+ },
+ "arms": {
+  "bm25": {
+   "at_k": {
+    "plain_failure": 0.6267,
+    "table_aware_failure": 0.66,
+    "only_plain_hits": 12,
+    "only_table_aware_hits": 7,
+    "mcnemar_p": 0.3593,
+    "failure_difference": {
+     "difference": 0.0333,
+     "low": -0.02,
+     "high": 0.0867,
+     "excludes_zero": false
+    },
+    "plain_mrr": 0.1965,
+    "table_aware_mrr": 0.1677,
+    "mrr_difference": {
+     "difference": -0.0288,
+     "low": -0.0668,
+     "high": 0.0076,
+     "excludes_zero": false
+    }
+   },
+   "equal_budget": {
+    "plain_failure": 0.6267,
+    "table_aware_failure": 0.58,
+    "only_plain_hits": 5,
+    "only_table_aware_hits": 12,
+    "mcnemar_p": 0.1435,
+    "failure_difference": {
+     "difference": -0.0467,
+     "low": -0.1,
+     "high": 0.0067,
+     "excludes_zero": false
+    },
+    "plain_mean_chunks": 9.96,
+    "table_aware_mean_chunks": 13.05,
+    "plain_mean_chars": 11936,
+    "table_aware_mean_chars": 11392
+   },
+   "by_category": {
+    "domain-relevant": {
+     "plain_failure": 0.78,
+     "table_aware_failure": 0.86,
+     "only_plain_hits": 4,
+     "only_table_aware_hits": 0,
+     "mcnemar_p": 0.125,
+     "failure_difference": {
+      "difference": 0.08,
+      "low": 0.02,
+      "high": 0.16,
+      "excludes_zero": true
+     },
+     "queries": 50
+    },
+    "metrics-generated": {
+     "plain_failure": 0.7,
+     "table_aware_failure": 0.66,
+     "only_plain_hits": 3,
+     "only_table_aware_hits": 5,
+     "mcnemar_p": 0.7266,
+     "failure_difference": {
+      "difference": -0.04,
+      "low": -0.16,
+      "high": 0.06,
+      "excludes_zero": false
+     },
+     "queries": 50
+    },
+    "novel-generated": {
+     "plain_failure": 0.4,
+     "table_aware_failure": 0.46,
+     "only_plain_hits": 5,
+     "only_table_aware_hits": 2,
+     "mcnemar_p": 0.4531,
+     "failure_difference": {
+      "difference": 0.06,
+      "low": -0.04,
+      "high": 0.16,
+      "excludes_zero": false
+     },
+     "queries": 50
+    }
+   }
+  },
+  "dense": {
+   "at_k": {
+    "plain_failure": 0.34,
+    "table_aware_failure": 0.4,
+    "only_plain_hits": 21,
+    "only_table_aware_hits": 12,
+    "mcnemar_p": 0.1628,
+    "failure_difference": {
+     "difference": 0.06,
+     "low": -0.0133,
+     "high": 0.1333,
+     "excludes_zero": false
+    },
+    "plain_mrr": 0.3459,
+    "table_aware_mrr": 0.3542,
+    "mrr_difference": {
+     "difference": 0.0083,
+     "low": -0.0509,
+     "high": 0.067,
+     "excludes_zero": false
+    }
+   },
+   "equal_budget": {
+    "plain_failure": 0.34,
+    "table_aware_failure": 0.3533,
+    "only_plain_hits": 14,
+    "only_table_aware_hits": 12,
+    "mcnemar_p": 0.845,
+    "failure_difference": {
+     "difference": 0.0133,
+     "low": -0.0533,
+     "high": 0.08,
+     "excludes_zero": false
+    },
+    "plain_mean_chunks": 9.96,
+    "table_aware_mean_chunks": 13.43,
+    "plain_mean_chars": 11931,
+    "table_aware_mean_chars": 11463
+   },
+   "by_category": {
+    "domain-relevant": {
+     "plain_failure": 0.54,
+     "table_aware_failure": 0.54,
+     "only_plain_hits": 6,
+     "only_table_aware_hits": 6,
+     "mcnemar_p": 1.0,
+     "failure_difference": {
+      "difference": 0.0,
+      "low": -0.14,
+      "high": 0.14,
+      "excludes_zero": false
+     },
+     "queries": 50
+    },
+    "metrics-generated": {
+     "plain_failure": 0.24,
+     "table_aware_failure": 0.32,
+     "only_plain_hits": 9,
+     "only_table_aware_hits": 5,
+     "mcnemar_p": 0.424,
+     "failure_difference": {
+      "difference": 0.08,
+      "low": -0.06,
+      "high": 0.22,
+      "excludes_zero": false
+     },
+     "queries": 50
+    },
+    "novel-generated": {
+     "plain_failure": 0.24,
+     "table_aware_failure": 0.34,
+     "only_plain_hits": 6,
+     "only_table_aware_hits": 1,
+     "mcnemar_p": 0.125,
+     "failure_difference": {
+      "difference": 0.1,
+      "low": 0.0,
+      "high": 0.2,
+      "excludes_zero": false
+     },
+     "queries": 50
+    }
+   }
+  }
+ },
+ "per_query": {
+  "financebench_id_00005": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 26,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 26,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11919,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11871,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00070": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 43,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 31,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11435,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11319,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00080": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11975,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11446,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00206": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 22,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 37,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11847,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11165,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00215": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 28,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11852,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11299,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00216": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 31,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11931,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11083,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00222": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11580,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11388,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00283": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 10,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.1,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11130,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11903,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00288": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11351,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11485,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00299": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11342,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 15,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11738,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00302": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11829,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11895,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00382": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 16,
+    "chars_in_budget": 11718,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11563,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00394": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 31,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 21,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11480,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 20,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11640,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00407": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 13,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11378,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 22,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11295,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00438": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11405,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 38,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11612,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00460": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11650,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11455,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 16,
+    "chars_in_budget": 11558,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00464": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 19,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11568,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 13,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11136,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00476": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 24,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 19,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 10858,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11139,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00494": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 15,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11843,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 10995,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00499": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 18,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11778,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 15,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11994,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00517": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 30,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 28,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11483,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11689,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00521": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 43,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 27,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 27,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11653,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 10979,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00540": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 49,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 20,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 25,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11107,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11482,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00552": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11834,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11644,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00563": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 20,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 11,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11431,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 18,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11367,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00566": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 30,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11389,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11514,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00585": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 35,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 28,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11321,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11442,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00591": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11202,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11568,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00601": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11906,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11266,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11207,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00603": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11906,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11906,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 18,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 21,
+    "chars_in_budget": 11469,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 16,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 22,
+    "chars_in_budget": 11721,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00605": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11906,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11906,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 19,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 21,
+    "chars_in_budget": 11152,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 15,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 22,
+    "chars_in_budget": 11721,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00606": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 13,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11906,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11906,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 19,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 21,
+    "chars_in_budget": 11576,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 21,
+    "chars_in_budget": 11448,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00651": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 18,
+    "chars_in_budget": 11594,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11954,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00669": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11184,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11132,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00678": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 47,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11791,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11231,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00684": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 18,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 17,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11152,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 16,
+    "chars_in_budget": 11192,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00685": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11435,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11866,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00702": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 7,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.142857,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11685,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 16,
+    "chars_in_budget": 11971,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00705": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11665,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11117,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00711": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 24,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11924,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11439,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00720": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11340,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11087,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00723": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11646,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 10929,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00724": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 15,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 9,
+    "chars_in_budget": 9711,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11621,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00735": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11121,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 16,
+    "chars_in_budget": 11130,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00746": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11964,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11407,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11572,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00757": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 37,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11952,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 32,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11621,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00790": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 28,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 10,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.1,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 16,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 10877,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11291,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00799": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11551,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11167,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00807": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 36,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11588,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 47,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11827,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00822": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 7,
+    "chars_in_budget": 7932,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 7,
+    "chars_in_budget": 7932,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 6989,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 6989,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00839": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 16,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11584,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 13,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11871,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11216,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00859": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11364,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11434,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00882": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11621,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11994,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00917": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 25,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 10,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.1,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 19,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11408,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 18,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11393,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00941": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 14,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11147,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11134,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_00956": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 20,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 34,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 21,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11184,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 44,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11004,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_00995": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 13,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11210,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11977,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01009": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 47,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11331,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 17,
+    "chars_in_budget": 11169,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01028": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11372,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11990,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01077": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 48,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 17,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11615,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 18,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11934,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01079": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11987,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 17,
+    "chars_in_budget": 11978,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01091": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11831,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11684,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01107": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 10855,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11920,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01148": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 19,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 7,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.142857,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 16,
+    "chars_in_budget": 11177,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11327,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01163": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11792,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11719,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 26,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11509,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01198": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 47,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11712,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11421,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01226": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 19,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 11,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11007,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 36,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11229,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01244": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11446,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11585,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01254": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 14,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 45,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11921,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 26,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11063,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01275": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 38,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 23,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 19,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11815,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 19,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11089,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01279": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 16,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 29,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11308,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 15,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11873,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01290": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11244,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11150,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01319": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11467,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11709,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01328": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 7,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.142857,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 43,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11868,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 17,
+    "chars_in_budget": 11999,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01346": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": 27,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 24,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11197,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 10877,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01351": {
+   "category": "domain-relevant",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 10955,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11196,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01474": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11043,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11088,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01476": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11206,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11340,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01482": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 7,
+    "chars_in_budget": 7849,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 7,
+    "chars_in_budget": 7849,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 21,
+    "chars_in_budget": 7331,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 21,
+    "chars_in_budget": 7331,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01484": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 17,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 18,
+    "chars_in_budget": 11908,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 10,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.1,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11814,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01487": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 11,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 13,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 18,
+    "chars_in_budget": 11806,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 34,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11939,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01488": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 17,
+    "chars_in_budget": 11354,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 7,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.142857,
+    "chunks_in_budget": 18,
+    "chars_in_budget": 11944,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01490": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11247,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11542,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01491": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 10958,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11582,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01858": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 7,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.142857,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11925,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11370,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01865": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 24,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11086,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11062,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01902": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11650,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11322,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 18,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11872,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01911": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11697,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 10844,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01912": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 13,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 18,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 22,
+    "chars_in_budget": 11217,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 18,
+    "chars_in_budget": 11695,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01928": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 10,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.1,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11947,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11806,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01930": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 27,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11770,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 19,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 10890,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01935": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11014,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11573,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01936": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 7,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.142857,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 19,
+    "chars_in_budget": 11097,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11197,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_01964": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11757,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 44,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11650,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_01981": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 10890,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11717,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_02024": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 15,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11225,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11758,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_02049": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11713,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11096,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_02119": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 50,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 10827,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_02416": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 14,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 18,
+    "chars_in_budget": 11845,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 7,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.142857,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11865,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_02419": {
+   "category": "novel-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 30,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 7,
+    "chars_in_budget": 10776,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11537,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_02608": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 14,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 11,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11842,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11261,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_02981": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11234,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11474,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_02987": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11255,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11532,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_03029": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 27,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 14,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11517,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11704,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_03031": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 10,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.1,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11275,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11199,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_03069": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11723,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11797,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_03282": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11489,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11489,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 19,
+    "chars_in_budget": 11442,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 17,
+    "chars_in_budget": 11839,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_03471": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 16,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 15,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11999,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 10912,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_03473": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 17,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 28,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11416,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11840,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_03531": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 33,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11180,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 40,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11798,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_03620": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11098,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11867,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_03718": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 22,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11356,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11337,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_03838": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 10968,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11794,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_03849": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11185,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11490,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_03856": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 13,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 26,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11760,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 21,
+    "chars_in_budget": 11164,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_03882": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 10,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.1,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 16,
+    "chars_in_budget": 11922,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11448,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_04080": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 31,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 18,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11854,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11726,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_04103": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 24,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 40,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11979,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11933,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_04171": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 11451,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 13,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11573,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11537,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_04209": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 16,
+    "chars_in_budget": 11855,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11947,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_04254": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 7,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.142857,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 7,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.142857,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11258,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11463,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_04302": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 32,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11534,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 10,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.1,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11999,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_04412": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 25,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11213,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11022,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_04417": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 11,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 47,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11977,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11620,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_04458": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 7,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.142857,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11775,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 17,
+    "chars_in_budget": 11521,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_04481": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 32,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11263,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 10965,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_04660": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 14,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11132,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11868,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_04672": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 23,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11543,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 17,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11856,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_04700": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 7,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.142857,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11827,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11415,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_04735": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 21,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11870,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 18,
+    "chars_in_budget": 11231,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_04784": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 24,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 13,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 30,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 10957,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 17,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11482,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_04854": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11098,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 15,
+    "chars_in_budget": 11456,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_04980": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 21,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 14,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11096,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 16,
+    "chars_in_budget": 11932,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_05718": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 42,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11136,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11849,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_05915": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 50,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 35,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 10872,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11792,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_06247": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 32,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11533,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 23,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11160,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_06272": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11012,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11676,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_06655": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 42,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 6,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.166667,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 31,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11370,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 25,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11964,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_06741": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 25,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 13,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11902,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 23,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11657,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_07507": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 45,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11649,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 18,
+    "chars_in_budget": 11278,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_07661": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 8,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.125,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 14,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 16,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11316,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11844,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_07966": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 19,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 39,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 14,
+    "chars_in_budget": 11067,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11544,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_08135": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 31,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 20,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 11163,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 38,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 16,
+    "chars_in_budget": 11585,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_08286": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 22,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 2,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.5,
+    "chunks_in_budget": 19,
+    "chars_in_budget": 11740,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 17,
+    "chars_in_budget": 11738,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_09724": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 16,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 7,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.142857,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11452,
+    "hit_in_budget": true
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 16,
+    "chars_in_budget": 11958,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_10130": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 37,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 20,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 18,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11367,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11750,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_10136": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 5,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.2,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 13,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 11,
+    "chars_in_budget": 10978,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 11,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11875,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_10285": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": 15,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 4,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.25,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 17,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11955,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 12,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11810,
+    "hit_in_budget": true
+   }
+  },
+  "financebench_id_10420": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 9,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.111111,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11882,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 23,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11557,
+    "hit_in_budget": false
+   }
+  },
+  "financebench_id_10499": {
+   "category": "metrics-generated",
+   "plain/bm25": {
+    "first_relevant_rank": null,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": false
+   },
+   "plain/dense": {
+    "first_relevant_rank": 1,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 1.0,
+    "chunks_in_budget": 10,
+    "chars_in_budget": 12000,
+    "hit_in_budget": true
+   },
+   "table_aware/bm25": {
+    "first_relevant_rank": 39,
+    "hit_at_k": false,
+    "reciprocal_rank_at_k": 0.0,
+    "chunks_in_budget": 12,
+    "chars_in_budget": 11698,
+    "hit_in_budget": false
+   },
+   "table_aware/dense": {
+    "first_relevant_rank": 3,
+    "hit_at_k": true,
+    "reciprocal_rank_at_k": 0.333333,
+    "chunks_in_budget": 13,
+    "chars_in_budget": 11231,
+    "hit_in_budget": true
+   }
+  }
+ }
+}
