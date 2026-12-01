@@ -103,33 +103,31 @@ Rules:
 2. Change one thing at a time.
 3. After each run, read 10 wrong answers and note why they failed.
 
-## Step 0: Set up (everyone, ~15 min)
+## Step 0: Set up (everyone, ~10 min)
 
-Our team repo is [jb1998/advanced-RAG-BMO3](https://github.com/jb1998/advanced-RAG-BMO3). **Everyone works on its `main` branch.**
+Our team repo is [jb1998/advanced-RAG-BMO3](https://github.com/jb1998/advanced-RAG-BMO3). **Everyone works on `main`.**
 
 ```mermaid
 flowchart LR
-    V["VectorInstitute/advanced-RAG<br/>remote: origin"] -. "workspace starts here" .-> W["Your workspace"]
-    R["jb1998/advanced-RAG-BMO3 main<br/>remote: fork"] -- "git pull" --> W
-    W -- "git push" --> R
+    W["Your workspace<br/>~/advanced-RAG, branch main"] -- "git push" --> R["jb1998/advanced-RAG-BMO3<br/>main"]
+    R -- "git pull" --> W
 ```
 
-Every workspace starts pointing at Vector's repo. Steps 3–4 point yours at the team repo instead. Each person does this once, in their own workspace.
-
-1. Open your workspace → **JupyterLab** → run `implementations/getting_started/00_environment_check.ipynb` with the **Advanced RAG Bootcamp** kernel. Everything should say PASS (a Langfuse WARN is fine).
-2. **Repo owner** adds the team under Settings → Collaborators. Everyone accepts the GitHub invite.
-3. **Everyone**, in the workspace terminal:
+1. Open your workspace → **JupyterLab** → run `implementations/getting_started/00_environment_check.ipynb` with the **Advanced RAG Bootcamp** kernel. Everything should say PASS.
+2. **Repo owner** adds the team under Settings → Collaborators. **Everyone** accepts the GitHub invite.
+3. **Everyone** links GitHub: on [platform.vectorinstitute.ai](https://platform.vectorinstitute.ai), account menu → **Account** → **External Authentication** → link GitHub. Then **restart** your workspace. This adds the workspace's SSH key to your GitHub account.
+4. **Everyone**: point your workspace at the team repo. In the workspace terminal:
 
 ```bash
 cd ~/advanced-RAG
-git remote add fork git@github.com:jb1998/advanced-RAG-BMO3.git
-git fetch fork
-git switch -c team --track fork/main
+git remote set-url origin git@github.com:jb1998/advanced-RAG-BMO3.git
+git pull
 ```
 
-Check: `ls docs` shows `bmo3-build-plan.md`. From now on, `git pull` and `git push` go to the team repo's `main`.
+Check: `ls docs` shows `bmo3-build-plan.md`. From now on, plain `git pull` and `git push` use the team repo's `main`.
 
-4. **If `git fetch fork` says `Permission denied (publickey)`**: run `coder publickey`, add the `ssh-ed25519 ...` line at [github.com/settings/ssh/new](https://github.com/settings/ssh/new), then run `git fetch fork` again. (Plain `ssh -T git@github.com` always fails in a workspace; test with `git fetch fork` instead.)
+If `git pull` says `Permission denied (publickey)`, run `coder publickey`, add the `ssh-ed25519 ...` line at [github.com/settings/ssh/new](https://github.com/settings/ssh/new), and try again.
+
 5. **Everyone**: check your key can use the model. In a notebook:
 
 ```python
@@ -144,13 +142,13 @@ It should print prices and the budget. A 403 error means the model isn't granted
 - Run `git pull` before you start and before you push.
 - Commit small and push often.
 - Put your own experiments in a notebook named with your initials (for example `convfinqa_twin/jj_baseline.ipynb`), so two people never edit the same file.
-- Never `git add .`: add files by name, so data and scratch files stay out.
+- Never `git add .`: add files by name, so data and scratch files stay out. The repo is public.
 
 **Where things live:**
 
 ```text
 ~/advanced-RAG/implementations/convfinqa_twin/   our code (committed to the team repo)
-~/team/convfinqa/                                  the dataset (never committed: keep data out of git)
+~/team/convfinqa/                                  the dataset (never committed)
 ```
 
 ## Step 1: Add the code and load the data (one person, then everyone pulls)
