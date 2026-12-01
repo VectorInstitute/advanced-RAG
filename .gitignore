@@ -7,7 +7,7 @@ wheels/
 *.egg-info
 
 # Data corpora
-/cache/
+scotia_code/cache/
 
 # Virtual environments
 .venv
