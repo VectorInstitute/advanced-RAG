@@ -106,9 +106,9 @@ Run these in order, with the repo's `.venv` as the kernel (it has `aieng.advance
 | Notebook | What it does | Network |
 | --- | --- | --- |
 | `00_prepare_data.ipynb` | Optionally runs the crawler (`RUN_CRAWL`), merges the crawl with the shipped silver pages into `data/prepared/corpus.jsonl`, builds `data/prepared/queries.jsonl` from both labelled sets, and prints how many questions the corpus can answer | Only with `RUN_CRAWL=True` |
-| `01_harness_and_baseline.ipynb` | Scores BM25, a shuffled control, and (with `RUN_DENSE=True`) a dense model at page level, by set and language; compares chunk sizes at equal text budget; adds fact-level scores for silver; lists misses | Only the dense model download |
+| `01_harness_and_baseline.ipynb` | Scores BM25 and (with `RUN_DENSE=True`) a dense model and a BM25+dense hybrid (weighted RRF, weight sweep) at page level, by set and language; compares chunk sizes at equal text budget; adds fact-level scores for silver; lists misses | Only the dense model download |
 
-`faq_baseline.py` holds the helpers both use. Both notebooks are saved with outputs from a run on the shipped pages only (no crawl): 100 pages, 526 of 687 questions answerable, BM25 hit@10 0.884 against 0.101 for the shuffled control. Those numbers change when the crawl grows the corpus, so re-run both notebooks after every crawl.
+`faq_baseline.py` holds the helpers both use. Both notebooks are saved with outputs from a run on the shipped pages only (no crawl): 100 pages, 526 of 687 questions answerable, BM25 hit@10 0.884 (the dense and hybrid sections are saved without results, because they need the embedding model). Those numbers change when the crawl grows the corpus, so re-run both notebooks after every crawl.
 
 ## 4. Refreshing the test data from the platform
 
