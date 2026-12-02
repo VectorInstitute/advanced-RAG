@@ -210,3 +210,21 @@ def test_escalation_prompt_shows_draft_only_when_there_is_one():
 
     assert "FIRST ATTEMPT" in escalation_prompt("P", '{"x":1}')
     assert "could not answer" in escalation_prompt("P", None)
+
+
+def test_diagnose_names_the_cause_in_order():
+    from twin.contracts import Operand
+    from twin.diagnose import diagnose
+
+    base = dict(correct=False, pred=5.0, gold=9.0, in_prompt=True, operands=[Operand(item="x", value=5.0)],
+                gold_page_text="total 9 and 5", other_page_texts=["other 77"], earlier_wrong=False)
+    assert diagnose(**{**base, "correct": True})[0] == "correct"
+    assert diagnose(**{**base, "earlier_wrong": True})[0] == "cascade"
+    assert diagnose(**{**base, "in_prompt": False})[0] == "retrieval_miss"
+    from twin.data import ABSTAIN
+    assert diagnose(**{**base, "pred": ABSTAIN})[0] == "abstained"
+    assert diagnose(**{**base, "pred": -9.0})[0] == "sign_flipped"
+    assert diagnose(**{**base, "pred": 0.25, "gold": 4.0})[0] == "ratio_inverted"
+    assert diagnose(**{**base, "operands": [Operand(item="x", value=77.0)]})[0] == "wrong_page"
+    assert diagnose(**{**base, "operands": [Operand(item="x", value=123.0)]})[0] == "operand_not_on_page"
+    assert diagnose(**base)[0] == "wrong_cell_or_operation"

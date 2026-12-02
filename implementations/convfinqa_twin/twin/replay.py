@@ -21,6 +21,7 @@ from .answer import ANSWER_SYSTEM, REWRITE_SYSTEM, VERIFY_SYSTEM, answer_prompt,
 from .contracts import ProgramReply, parse_reply
 from .context import PageMemory, build_query
 from .data import ABSTAIN, Conversation, Page
+from .diagnose import diagnose
 from .escalate import escalation_prompt, numbers_in, should_escalate
 from .metrics import extra_scores
 from .retrieval import SearchConfig, Searcher
@@ -66,6 +67,8 @@ class TurnRecord:
     latency_s: float = 0.0  # wall time for this turn (rewrite + search + answer)
     escalated: bool = False  # re-answered by the stronger model
     draft_pred: float | str = ""  # the cheap model's answer before escalation (when escalated)
+    cause: str = ""  # why the turn was wrong (see diagnose.py); "correct" when it was right
+    reason: str = ""  # the same, in a sentence
 
 
 def _fmt(value: float | str) -> str:
@@ -85,6 +88,7 @@ def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searc
     history: list[tuple[str, str]] = []
     used: list = []  # operands each earlier answer named, shown to the next turn
     prior: set[float] = set()  # numbers named by earlier answers, so a carried value counts as grounded
+    wrong_before = False  # an earlier turn of this conversation was wrong
     exprs: list[str] = []  # expression each earlier answer computed (shown only with carry=expr)
     records = []
     memory = PageMemory(cfg.memory, weight=cfg.memory_weight)
@@ -142,8 +146,16 @@ def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searc
                 is_correct(pred, turn.gold), is_correct(pred, turn.gold, lenient=False), conv.is_null, reply,
                 tuple(found[: cfg.pages_in_prompt]), round(time.perf_counter() - started, 3), escalated, draft_pred,
             )
+            if not conv.is_null:
+                gold_text = pages[conv.page_id].full_text() if conv.page_id in pages else ""
+                record.cause, record.reason = diagnose(
+                    correct=record.correct, pred=pred, gold=turn.gold, in_prompt=record.in_prompt, operands=operands,
+                    gold_page_text=gold_text,
+                    other_page_texts=[pages[p].full_text() for p in found[: cfg.pages_in_prompt] if p != conv.page_id],
+                    earlier_wrong=wrong_before)
             tracer.finish_turn(span, record)
         records.append(record)
+        wrong_before = wrong_before or (not conv.is_null and not record.correct)
         history.append((turn.question, _fmt(pred)))
         used.append(operands)
         prior |= {abs(o.value) for o in operands if o.value is not None}
@@ -183,6 +195,7 @@ def summarise(records: list[TurnRecord], pages: dict[str, Page] | None = None) -
         "false_abstention": share(ans, lambda r: r.pred == ABSTAIN),
         "null_questions": len(nul),
         "abstention_on_unanswerable": share(nul, lambda r: r.pred == ABSTAIN),
+        **{f"cause_{c}": share(ans, lambda r, c=c: r.cause == c) for c in sorted({r.cause for r in ans if r.cause and r.cause != "correct"})},
         **extra_scores(records, pages),
     }
 

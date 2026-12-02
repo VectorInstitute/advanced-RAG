@@ -57,6 +57,26 @@ Run everything from that folder with `uv run --with 'mlflow>=3.18,<3.19' --with 
 - Retrieval-only runs in MLflow (`search:...`) have no answer-side metrics by design; `run_retrieval.py` now also logs
   hit@1/3/5 and nDCG@5.
 
+## Why turns fail (70 wrong tune turns of `abstain_retry6`, `twin/diagnose.py`)
+
+Computed from the replies and the gold page, not from the model's own story (Haiku's self-diagnoses were noisy).
+Every trace now carries `cause` and `reason`; summaries carry `cause_*` shares.
+
+| Cause | Turns | First errors |
+|---|---|---|
+| cascade (an earlier turn already wrong) | 38 | 0 |
+| wrong cell, row, year or operation on the right page | 12 | 12 |
+| retrieval miss (gold page not in prompt) | 6 | 6 |
+| sign flipped | 5 | 5 |
+| read from another page in the prompt | 4 | 4 |
+| abstained with the page shown | 2 | 2 |
+| operand on no page (misread/carry) | 2 | 2 |
+| ratio inverted | 1 | 1 |
+
+- 54% of wrong turns are cascades, so fixing first errors (32 turns) fixes most of the rest.
+- Sign and inversion are 6 of 32 first errors; "losses printed in brackets" returns the negative where gold keeps the magnitude.
+- Several wrong-page cases are a company with 3 filing years in scope and no year in the question (the model picks the newest).
+
 ## Best config so far (commit after e6faa5e, `--abstain-retry`)
 `--query history --memory pages --method hybrid --chunks table_aware --scope company --pages 3 --answer program --abstain-retry 6`
 - If the model abstains, it is asked once more with the top 6 pages (about 12% of turns, so about +25% cost uncached).

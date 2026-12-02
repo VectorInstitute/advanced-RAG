@@ -163,13 +163,15 @@ class Tracer:
         if not self.on or span is None:
             return
         span.update(
-            output={"answer": record.pred, "gold": record.gold},
+            output={"answer": record.pred, "gold": record.gold, "reply": record.raw_reply, "cause": record.cause,
+                    "reason": record.reason, "pages_shown": list(record.pages_shown), "escalated": record.escalated},
             metadata={"gold_page": record.gold_page, "gold_page_rank": record.gold_page_rank},
         )
         if span.ml is not None:
             self.mlflow.update_current_trace(tags={
                 "correct": str(bool(record.correct)).lower(),
                 "page_found": str(bool(record.in_prompt)).lower(),
+                **({"cause": record.cause} if record.cause else {}),
             })
         if span.lf is not None:
             for name, value in (
