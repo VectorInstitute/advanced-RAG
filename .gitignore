@@ -8,6 +8,8 @@ wheels/
 
 # Data corpora
 scotia_code/cache/
+scotia_code/data_train_test_splits/test.json
+scotia_code/data_train_test_splits/train.json
 
 # Virtual environments
 .venv
