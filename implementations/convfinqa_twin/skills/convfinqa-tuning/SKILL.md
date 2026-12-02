@@ -39,6 +39,10 @@ Run everything from that folder with `uv run --with 'mlflow>=3.18,<3.19' --with 
   held-out turns; nothing to retry. Rejected.
 - Error cascade (offline): a turn after an earlier error in the same conversation is wrong 70-74% of the time vs 6-10%
   when all earlier turns were right (tune 54 and held-out 295 turns after an error). This is what `--carry expr` targets.
+- `--carry expr` (run carry_expr, tune): showing each earlier turn's computed expression gave 0.8006 vs 0.8006 for
+  `abstain_retry6`; paired CI [-1.2, +1.5] points, only 2 turns changed each way (McNemar p = 1.0), accuracy after an
+  earlier error 0.28 vs 0.30, longer prompts. Tie, so the cheaper setup stays. The cascade is mostly an upstream
+  wrong-value problem, not a carry-forward formatting problem. Not run on held-out.
 - Retrieval-only runs in MLflow (`search:...`) have no answer-side metrics by design; `run_retrieval.py` now also logs
   hit@1/3/5 and nDCG@5.
 
