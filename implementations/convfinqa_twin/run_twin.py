@@ -130,6 +130,12 @@ def main() -> None:
     summary.update(tag=args.tag, model=model, query=args.query, memory=args.memory, answer=args.answer, method=args.method,
                    rerank=args.rerank, chunks=args.chunks, scope=args.scope, pages=args.pages, n=len(sample),
                    seconds=round(time.perf_counter() - began, 1), **ids)
+    if args.answer == "program":
+        from twin.contracts import ProgramReply, operation_mismatch, parse_reply
+
+        replies = [parse_reply(r.raw_reply, True) for r in records if not r.is_null and r.raw_reply]
+        replies = [x for x in replies if isinstance(x, ProgramReply) and not x.abstain]
+        summary["operation_mismatch_rate"] = round(sum(operation_mismatch(x) for x in replies) / len(replies), 4) if replies else None
     summary.update(cost_fields(llm, len(sample)))
     correct_turns = sum(1 for r in records if r.correct and not r.is_null)
     summary["cost_per_correct_turn_usd"] = round(summary["cost_usd"] / correct_turns, 5) if correct_turns else None

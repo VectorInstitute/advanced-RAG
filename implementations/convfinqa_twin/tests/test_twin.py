@@ -179,3 +179,13 @@ def test_bad_reply_is_abstain_not_crash():
 
     assert parse_reply_value('{"operands": "oops", "expression": "1+1"}', "program")[0] == ABSTAIN
     assert parse_reply_value("no json here", "program")[0] == ABSTAIN
+
+
+def test_operation_field_and_mismatch():
+    from twin.contracts import ProgramReply, operation_mismatch
+    from twin.answer import ANSWER_SYSTEM
+
+    assert not operation_mismatch(ProgramReply(operation="difference", expression="15 - 19"))
+    assert operation_mismatch(ProgramReply(operation="difference", expression="(15 - 19) / 19"))
+    assert operation_mismatch(ProgramReply(operation="percent_change", expression="15 - 19"))
+    assert ANSWER_SYSTEM["program"].index('"operation"') < ANSWER_SYSTEM["program"].index('"operands"')

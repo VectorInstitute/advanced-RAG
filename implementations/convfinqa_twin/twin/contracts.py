@@ -26,10 +26,19 @@ class Operand(BaseModel):
         return f"{self.item}{year}{value}"
 
 
+OPERATIONS = ("lookup", "difference", "ratio", "percent_change", "sum")
+
+
 class ProgramReply(BaseModel):
+    operation: str = Field(default="", description="lookup | difference | ratio | percent_change | sum")
     operands: list[Operand] = Field(default_factory=list, description="every number the expression uses")
     expression: str = ""
     abstain: bool = False
+
+    @field_validator("operation", mode="before")
+    @classmethod
+    def _op(cls, v):
+        return "" if v is None else str(v).strip().lower()
 
     @field_validator("expression", mode="before")
     @classmethod
@@ -55,6 +64,7 @@ class PriorTurn(BaseModel):
 # Placeholders, not a worked sum: a concrete example such as (100 - 80) / 80 made the model copy its shape
 # (a percent change) onto plain "change" questions (v4 run: 0.735 vs 0.786).
 REPLY_EXAMPLE = ProgramReply(
+    operation="<one of: lookup, difference, ratio, percent_change, sum>",
     operands=[Operand(item="<line item>", year="<year>", value=0.0)],
     expression="<arithmetic on the operand values>",
 )
@@ -69,3 +79,14 @@ def parse_reply(raw: str, program: bool) -> ProgramReply | DirectReply | None:
         return (ProgramReply if program else DirectReply).model_validate_json(match.group(0))
     except (ValidationError, json.JSONDecodeError):
         return None
+
+
+def operation_mismatch(reply: ProgramReply) -> bool:
+    """True when the named operation and the expression disagree (e.g. "difference" but the expression divides)."""
+    e, op = reply.expression, reply.operation
+    divides = "/" in e
+    if op in {"difference", "sum", "lookup"}:
+        return divides
+    if op in {"ratio", "percent_change"}:
+        return not divides
+    return False
