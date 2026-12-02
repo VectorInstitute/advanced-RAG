@@ -18,10 +18,12 @@ from aieng.advanced_rag.metering import UsageMeter
 from aieng.advanced_rag.models import ModelSet, choose_models
 from aieng.advanced_rag.proxy import resolve_api_key, resolve_base_url
 from aieng.advanced_rag.spend import SpendLimitReached
+from aieng.advanced_rag.tracing.langfuse import init_langfuse_tracing, langfuse_trace
+from aieng.advanced_rag.tracing.scores import record_scores
 from synthesis_lab.corpora import Corpus, Question, load_corpus, load_rewrites
 from synthesis_lab.decomposition import DECOMPOSITION_TEMPLATE, DecompositionAnswerer
 from synthesis_lab.dense_baseline import ANSWER_TEMPLATE
-from synthesis_lab.evaluation import summarize
+from synthesis_lab.evaluation import question_scores, summarize
 from synthesis_lab.ircot import IRCOT_INSTRUCTION, IRCoTAnswerer
 from synthesis_lab.methods import DenseAnswerer
 from synthesis_lab.runtime import (
@@ -33,6 +35,48 @@ from synthesis_lab.runtime import (
     write_json,
 )
 from synthesis_lab.vectors import corpus_vectors
+
+
+#: The per-question scores sent to Langfuse, a subset of ``question_scores``.
+#: Answer quality, evidence relevance, source attribution, and abstention: the
+#: four things the method comparison is read on.
+TRACED_SCORES = (
+    "token_f1",
+    "exact_match",
+    "recall_at_5",
+    "recall_at_10",
+    "generation_all_supports",
+    "answered_with_valid_citations",
+    "abstained",
+    "failure",
+)
+
+
+def _set_trace_io(question: str, row: dict[str, Any]) -> None:
+    """Show the question and the answer on the question's root observation.
+
+    Langfuse reads a trace's input and output from its root observation, which
+    is the current span inside ``langfuse_trace``. The SDK's
+    ``set_current_trace_io`` is deprecated for this. The output's ``abstained``
+    flag is what ``tracing.projection`` reads. Does nothing when Langfuse is not
+    configured, so a run without keys is unchanged.
+    """
+    try:
+        from langfuse import get_client  # noqa: PLC0415 - optional tracing extra
+    except ImportError:
+        return
+    failure = row.get("failure")
+    get_client().update_current_span(
+        input={"question": question},
+        output={
+            "answer": row["answer"],
+            "abstained": row["abstained"],
+            "stop_reason": row["stop_reason"],
+            "citation_ids": row["citation_ids"],
+        },
+        level="ERROR" if failure else None,
+        status_message=failure["message"] if failure else None,
+    )
 
 
 def experiment_spec(
@@ -123,8 +167,14 @@ async def run(  # noqa: PLR0915 - metered execution and checkpoint lifecycle
     workers: int = 1,
     response_cache: Path | None = None,
     models: ModelSet | None = None,
+    trace_session: str | None = None,
 ) -> dict[str, Any]:
-    """Execute or resume a matched run, retaining failures with zero credit."""
+    """Execute or resume a matched run, retaining failures with zero credit.
+
+    Each question is its own Langfuse trace, named ``<corpus>/<method>/<id>``
+    and carrying that question's scores, and ``trace_session`` groups one run's
+    traces into a Langfuse session. All of it is skipped without Langfuse keys.
+    """
     if workers < 1:
         raise ValueError("workers must be positive")
     models = models or choose_models()
@@ -181,53 +231,79 @@ async def run(  # noqa: PLR0915 - metered execution and checkpoint lifecycle
     done = {r["question_id"] for r in report["records"]}
     semaphore = asyncio.Semaphore(workers)
     started = time.perf_counter()
+    trace_links: list[str] = []
 
     async def one(q: Question) -> None:
         async with semaphore:
             begin = time.perf_counter()
-            with meter.question(q.question_id):
-                try:
-                    # The reference decomposer keeps its last plan for tracing.
-                    # Give each concurrent question a private instance.
-                    implementation: Any = (
-                        DecompositionAnswerer(corpus.passages, docs, encode, plan, complete)
-                        if method == "decomposition"
-                        else answerer
-                    )
-                    result = (
-                        await implementation.aanswer(q.question_id, q.question)
-                        if method == "ircot"
-                        else await asyncio.to_thread(implementation.answer, q.question_id, q.question)
-                    )
-                    trace = implementation.traces[q.question_id]
-                    row = {
-                        "question_id": q.question_id,
-                        "answer": result.answer.text,
-                        "abstained": result.abstained,
-                        "retrieved_ids": trace.get("retrieved_ids", result.retrieved_ids),
-                        "generation_ids": trace["generation_ids"],
-                        "citation_ids": list(result.answer.chunk_ids),
-                        "dropped_citations": list(result.answer.dropped_citations),
-                        "stop_reason": trace.get("stop_reason", result.answer.reason or "answered"),
-                        "failure": None,
-                        "trace": trace,
-                        "result": result.to_dict(),
-                    }
-                except SpendLimitReached:
-                    report["interrupted"] = {"reason": "spend_limit", "question_id": q.question_id}
-                    write_json(output, report)
-                    raise
-                except Exception as error:
-                    row = {
-                        "question_id": q.question_id,
-                        "answer": "",
-                        "abstained": True,
-                        "retrieved_ids": [],
-                        "generation_ids": [],
-                        "citation_ids": [],
-                        "stop_reason": "execution_failure",
-                        "failure": {"type": type(error).__name__, "message": str(error)[:500]},
-                    }
+            # One trace per question. Every model call the question makes nests
+            # under it, and the metadata is what Langfuse filters on: category
+            # to compare single-doc, cross-doc, and multi-hop questions, and
+            # query_id, which tracing.projection reads traces back by.
+            with langfuse_trace(
+                f"{corpus.name}/{method}/{q.question_id}",
+                tags=["ri2", corpus.name, method, q.category],
+                metadata={
+                    "query_id": q.question_id,
+                    "corpus": corpus.name,
+                    "method": method,
+                    "category": q.category,
+                    "wording": q.wording,
+                    "generation_model": models.generation.model,
+                },
+                session_id=trace_session,
+            ) as traced:
+                with meter.question(q.question_id):
+                    try:
+                        # The reference decomposer keeps its last plan for tracing.
+                        # Give each concurrent question a private instance.
+                        implementation: Any = (
+                            DecompositionAnswerer(corpus.passages, docs, encode, plan, complete)
+                            if method == "decomposition"
+                            else answerer
+                        )
+                        result = (
+                            await implementation.aanswer(q.question_id, q.question)
+                            if method == "ircot"
+                            else await asyncio.to_thread(implementation.answer, q.question_id, q.question)
+                        )
+                        trace = implementation.traces[q.question_id]
+                        row = {
+                            "question_id": q.question_id,
+                            "answer": result.answer.text,
+                            "abstained": result.abstained,
+                            "retrieved_ids": trace.get("retrieved_ids", result.retrieved_ids),
+                            "generation_ids": trace["generation_ids"],
+                            "citation_ids": list(result.answer.chunk_ids),
+                            "dropped_citations": list(result.answer.dropped_citations),
+                            "stop_reason": trace.get("stop_reason", result.answer.reason or "answered"),
+                            "failure": None,
+                            "trace": trace,
+                            "result": result.to_dict(),
+                        }
+                    except SpendLimitReached:
+                        report["interrupted"] = {"reason": "spend_limit", "question_id": q.question_id}
+                        write_json(output, report)
+                        raise
+                    except Exception as error:
+                        row = {
+                            "question_id": q.question_id,
+                            "answer": "",
+                            "abstained": True,
+                            "retrieved_ids": [],
+                            "generation_ids": [],
+                            "citation_ids": [],
+                            "stop_reason": "execution_failure",
+                            "failure": {"type": type(error).__name__, "message": str(error)[:500]},
+                        }
+                _set_trace_io(q.question, row)
+            # The trace ID exists only once the trace has closed, so the scores
+            # are attached here, after the block. They are the same per-question
+            # scores that summarize() averages into the report.
+            scores = question_scores(q, row)
+            record_scores(traced.trace_id, {name: scores[name] for name in TRACED_SCORES}, comment=row["stop_reason"])
+            if traced.trace_url:
+                trace_links.append(traced.trace_url)
             row["usage"] = meter.per_question()[q.question_id].to_dict()
             row["elapsed_seconds"] = time.perf_counter() - begin
             report["records"].append(row)
@@ -238,6 +314,10 @@ async def run(  # noqa: PLR0915 - metered execution and checkpoint lifecycle
             )
 
     await asyncio.gather(*(one(q) for q in corpus.questions if q.question_id not in done))
+    if trace_links and trace_session:
+        # A trace link ends in /traces/<id>; the session view sits beside it.
+        project_url = trace_links[0].rsplit("/traces/", 1)[0]
+        print(f"Langfuse session: {project_url}/sessions/{trace_session}", flush=True)
     order = {q.question_id: i for i, q in enumerate(corpus.questions)}
     report["records"].sort(key=lambda row: order[row["question_id"]])
     report["scores"] = summarize(corpus.questions, report["records"])
@@ -321,6 +401,10 @@ def main() -> None:
                     selected.append(q)
             corpus = replace(corpus, questions=tuple(selected))
         models = choose_models(show=True)
+        # Each question gets its own trace (see run). The session groups this
+        # run's traces, so one run reads as one list in Langfuse.
+        init_langfuse_tracing()
+        session = f"ri2-{corpus.name}-{args.method}-{time.strftime('%Y%m%d-%H%M%S')}"
         try:
             report = asyncio.run(
                 run(
@@ -331,6 +415,7 @@ def main() -> None:
                     workers=args.workers,
                     response_cache=args.response_cache_dir,
                     models=models,
+                    trace_session=session,
                 )
             )
         finally:
