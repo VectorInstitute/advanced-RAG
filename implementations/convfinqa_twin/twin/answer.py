@@ -12,6 +12,7 @@ import json
 import operator
 import re
 
+from .contracts import REPLY_EXAMPLE, DirectReply, Operand, PriorTurn, ProgramReply, parse_reply
 from .data import ABSTAIN
 
 
@@ -24,22 +25,39 @@ REWRITE_SYSTEM = (
     "earlier turns imply. Return only the rewritten question."
 )
 
+# Prompt layout follows the PIR white paper (docs/PIR_v2.5.pdf): one statement per line, grouped by kind
+# (role, rules, references, abstention, format), static text first, and the per-request payload last in the
+# user message. A reference such as "that total" must come after its anchor (the earlier questions), so
+# the program format makes the model name the anchor first ("refers_to") and only then write the expression.
 _RULES = (
-    "You answer questions about annual-report pages. Use ONLY the pages given and the "
-    "earlier answers in the conversation.\n"
+    "You answer questions about annual-report pages.\n"
+    "\n"
+    "Sources:\n"
+    "- Use ONLY the pages given and the earlier answers in the conversation.\n"
+    "\n"
+    "Numbers:\n"
     "- Ratios and percentages are decimals: a 12.6% change is 0.126. Do not multiply by 100.\n"
     "- Keep the sign: a decrease is negative.\n"
     "- Yes/no questions: answer \"yes\" or \"no\".\n"
-    "- If the pages do not contain what is needed, set \"abstain\": true. A wrong number is "
-    "worse than no answer.\n"
+    "\n"
+    "References:\n"
+    "- \"that total\", \"the total\", \"this change\", \"that amount\" point back to the line item the "
+    "earlier questions just named.\n"
+    "- Never swap in a different total from the page, even if it is labelled \"total\".\n"
+    "\n"
+    "Abstention:\n"
+    "- If the pages do not contain what is needed, set \"abstain\": true. A wrong number is worse than no answer.\n"
+    "\n"
+    "Format:\n"
 )
 
 ANSWER_SYSTEM = {
     "program": _RULES
-    + "Return JSON only: {\"expression\": \"<arithmetic using numbers copied from the pages "
-    "or earlier answers, with + - * / ( ) only>\", \"abstain\": false}. For a value read "
-    "straight from a page, the expression is that number.",
-    "direct": _RULES + "Return JSON only: {\"answer\": <the final number>, \"abstain\": false}.",
+    + "- Return JSON only, matching this example (keys in this order; list every number the expression uses as an "
+    "operand, with the line item and year it comes from): "
+    + REPLY_EXAMPLE.model_dump_json(exclude={"abstain"})[:-1] + ", \"abstain\": false}.\n"
+    "- For a value read straight from a page, the expression is that number.",
+    "direct": _RULES + "- Return JSON only: {\"answer\": <the final number>, \"abstain\": false}.",
 }
 
 
@@ -48,9 +66,12 @@ def rewrite_prompt(history: list[tuple[str, str]], question: str) -> str:
     return f"Conversation so far:\n{convo}\n\nLatest question: {question}"
 
 
-def answer_prompt(pages_text: list[str], history: list[tuple[str, str]], question: str) -> str:
+def answer_prompt(pages_text: list[str], history: list[tuple[str, str]], question: str,
+                  operands: list[list[Operand]] | None = None) -> str:
     docs = "\n\n---\n\n".join(pages_text) or "(no pages found)"
-    convo = "\n".join(f"Q: {q}\nA: {a}" for q, a in history) or "(none)"
+    operands = operands or [[] for _ in history]
+    convo = "\n".join(PriorTurn(question=q, answer=a, operands=o).render()
+                      for (q, a), o in zip(history, operands)) or "(none)"
     return f"PAGES:\n{docs}\n\nCONVERSATION SO FAR:\n{convo}\n\nQUESTION: {question}"
 
 
@@ -65,8 +86,13 @@ _OPS = {
 }
 
 
+def tidy(x: float) -> float:
+    """Round to 6 significant digits so answers read -0.0034459, not -0.0034458993797381117 (scoring tolerance is far wider)."""
+    return float(f"{x:.6g}")
+
+
 def calculate(expression: str) -> float:
-    """Evaluate + - * / ( ) on numbers only. Anything else raises ValueError."""
+    """Evaluate + - * / ( ) on numbers only, rounded with tidy(). Anything else raises ValueError."""
     clean = expression.replace(",", "").replace("$", "").replace("%", "").strip()
 
     def ev(node: ast.AST) -> float:
@@ -81,28 +107,29 @@ def calculate(expression: str) -> float:
             return -v if isinstance(node.op, ast.USub) else v
         raise ValueError(f"not allowed: {ast.dump(node)[:60]}")
 
-    return ev(ast.parse(clean, mode="eval"))
+    return tidy(ev(ast.parse(clean, mode="eval")))
+
+
+def parse_reply_value(raw: str, mode: str) -> tuple[float | str, list[Operand]]:
+    """Model reply -> (a number, "yes"/"no" or ABSTAIN, the operands it named). Unparseable counts as abstain."""
+    reply = parse_reply(raw, mode == "program")
+    if reply is None or reply.abstain:
+        return ABSTAIN, []
+    operands = reply.operands if isinstance(reply, ProgramReply) else []
+    value = reply.expression if isinstance(reply, ProgramReply) else reply.answer
+    if isinstance(value, (int, float)):
+        return tidy(float(value)), operands
+    text = str(value).strip().lower()
+    if text in {"yes", "no"}:
+        return text, operands
+    try:
+        return calculate(text), operands
+    except (ValueError, SyntaxError, ZeroDivisionError, OverflowError):
+        return ABSTAIN, operands
 
 
 def parse_answer(raw: str, mode: str) -> float | str:
-    """Model reply -> a number, "yes"/"no", or ABSTAIN. Unparseable counts as abstain."""
-    match = re.search(r"\{.*\}", raw, re.S)
-    try:
-        obj = json.loads(match.group(0)) if match else {}
-    except json.JSONDecodeError:
-        obj = {}
-    if not obj or obj.get("abstain"):
-        return ABSTAIN
-    value = obj.get("expression" if mode == "program" else "answer")
-    if isinstance(value, (int, float)):
-        return float(value)
-    text = str(value).strip().lower()
-    if text in {"yes", "no"}:
-        return text
-    try:
-        return calculate(text)
-    except (ValueError, SyntaxError, ZeroDivisionError, OverflowError):
-        return ABSTAIN
+    return parse_reply_value(raw, mode)[0]
 
 
 # --------------------------------------------------------------------------- #

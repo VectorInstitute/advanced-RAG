@@ -60,3 +60,38 @@ def git_sha(repo: Path | None = None) -> str:
         return sha + ("-dirty" if dirty else "")
     except Exception:  # noqa: BLE001
         return "unknown"
+
+
+def git_full(repo: Path | None = None) -> str:
+    """Full commit hash of HEAD, or "unknown"."""
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo or Path(__file__).parent, capture_output=True,
+                              text=True, check=True).stdout.strip()
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
+def uncommitted(repo: Path | None = None) -> list[str]:
+    """Changed or new (untracked, not ignored) files in the twin and the library it calls.
+
+    A paid run must start from a clean tree, so its commit is the code that ran. Docs and other folders don't count.
+    """
+    root = Path(__file__).resolve().parents[3]
+    try:
+        out = subprocess.run(["git", "status", "--porcelain", "--", "implementations/convfinqa_twin", "aieng-advanced-rag"],
+                             cwd=repo or root, capture_output=True,
+                             text=True, check=True).stdout
+        return [line for line in out.splitlines() if line.strip()]
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def turns_frame(conversations):
+    """One row per question (conversation, turn, question, gold answer, gold page): the evaluation dataset."""
+    import pandas as pd
+
+    return pd.DataFrame([
+        {"conv_id": c.conv_id, "company": c.company, "gold_page": c.page_id, "turn": t,
+         "question": turn.question, "gold": str(turn.gold)}
+        for c in conversations for t, turn in enumerate(c.turns)
+    ])

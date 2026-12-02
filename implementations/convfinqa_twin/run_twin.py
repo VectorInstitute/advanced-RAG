@@ -65,7 +65,8 @@ def main() -> None:
     ap.add_argument("--split", default="all", choices=["tune", "heldout", "all"],
                     help="tune = the fixed 100-conversation tuning sample; heldout = the rest (final report); all = both")
     ap.add_argument("--overwrite", action="store_true", help="allow reusing a --tag that already has a saved run")
-    ap.add_argument("--query", default="rewrite", choices=["raw", "history", "rewrite"])
+    ap.add_argument("--query", default="rewrite", choices=["raw", "history", "recent", "focus", "rewrite"])
+    ap.add_argument("--memory", default="none", choices=["none", "pages"], help="carry the conversation's best pages forward")
     ap.add_argument("--answer", default="program", choices=["direct", "program"])
     ap.add_argument("--method", default="bm25", choices=["bm25", "dense", "hybrid"])
     ap.add_argument("--rerank", action="store_true")
@@ -77,12 +78,19 @@ def main() -> None:
     ap.add_argument("--nulls", type=float, default=0.25, help="unanswerable questions, as a share of --n")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--dry-run", action="store_true", help="fake model: tests the plumbing for $0 (not traced)")
+    ap.add_argument("--allow-dirty", action="store_true", help="run a paid experiment with uncommitted changes (not recommended)")
     ap.add_argument("--no-trace", action="store_true", help="don't send this run to Langfuse")
     args = ap.parse_args()
 
     out_file = OUT / f"run_{args.tag}.json"
     if out_file.exists() and not args.overwrite and not args.dry_run:
         sys.exit(f"{out_file.name} already exists. Pick a new --tag, or pass --overwrite to replace it.")
+
+    if not args.dry_run and not args.allow_dirty:
+        changed = runinfo.uncommitted()
+        if changed:
+            sys.exit("Commit first: a paid run's MLflow record points at the git commit, so it must be the code that runs.\n"
+                     + "\n".join(changed[:15]) + "\n(--allow-dirty overrides; the run is then stamped -dirty)")
 
     pages, conversations = load()
     pool = runinfo.split_conversations(conversations, args.split)
@@ -102,15 +110,15 @@ def main() -> None:
     need_dense = args.method in {"dense", "hybrid"}
     searcher = Searcher(chunk_pages(pages, args.chunks, args.scope), need_dense=need_dense, need_rerank=args.rerank)
     cfg = TwinConfig(
-        query=args.query, answer=args.answer, scope=args.scope, pages_in_prompt=args.pages,
+        query=args.query, memory=args.memory, answer=args.answer, scope=args.scope, pages_in_prompt=args.pages,
         search=SearchConfig(method=args.method, rerank=args.rerank),
     )
 
-    settings = dict(model=model, query=args.query, answer=args.answer, method=args.method, rerank=args.rerank,
+    settings = dict(model=model, query=args.query, memory=args.memory, answer=args.answer, method=args.method, rerank=args.rerank,
                     chunks=args.chunks, scope=args.scope, pages=args.pages, n=len(sample))
     ids = dict(config_id=runinfo.config_id(settings),
                prompt_hash=runinfo.prompt_hash(ANSWER_SYSTEM, REWRITE_SYSTEM),
-               git_sha=runinfo.git_sha(), sample_id=runinfo.sample_id(sample), split=args.split,
+               git_sha=runinfo.git_sha(), git_commit=runinfo.git_full(), sample_id=runinfo.sample_id(sample), split=args.split,
                run_id=f"{args.tag}-{time.strftime('%Y%m%d-%H%M%S')}")
     settings.update(ids)
     tracer = Tracer(args.tag, settings, on=not (args.dry_run or args.no_trace))
@@ -119,7 +127,7 @@ def main() -> None:
     began = time.perf_counter()
     records = run_all(sample + nulls, pages, searcher, llm, cfg, workers=args.workers, tracer=tracer)
     summary = summarise(records, pages)
-    summary.update(tag=args.tag, model=model, query=args.query, answer=args.answer, method=args.method,
+    summary.update(tag=args.tag, model=model, query=args.query, memory=args.memory, answer=args.answer, method=args.method,
                    rerank=args.rerank, chunks=args.chunks, scope=args.scope, pages=args.pages, n=len(sample),
                    seconds=round(time.perf_counter() - began, 1), **ids)
     summary.update(cost_fields(llm, len(sample)))
@@ -138,7 +146,8 @@ def main() -> None:
         writer.writerows([*rows, summary])
 
     link = tracer.finish_run(summary)
-    run_url = tracer.log_run(summary, out_file)
+    run_url = tracer.log_run(summary, out_file, dataset=runinfo.turns_frame(sample), dataset_name=f"convfinqa-{args.split}",
+                             context=args.split)
 
     width = max(len(k) for k in summary)
     for k, v in summary.items():

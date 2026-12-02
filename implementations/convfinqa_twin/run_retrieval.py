@@ -18,7 +18,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from aieng.advanced_rag.evaluation import score_retrieval  # noqa: E402
 
+from twin.context import MEMORY_MODES, QUERY_MODES, PageMemory, build_query  # noqa: E402
 from twin.data import load  # noqa: E402
+from twin.runinfo import turns_frame  # noqa: E402
 from twin.retrieval import SearchConfig, Searcher, chunk_pages  # noqa: E402
 from twin.tracing import Tracer  # noqa: E402
 
@@ -26,23 +28,20 @@ from twin.tracing import Tracer  # noqa: E402
 OUT = Path(__file__).parent / "outputs"
 
 
-def turn_queries(conversations, mode: str):
-    """Yield (query_id, company, gold_page, query_text) for every turn."""
-    for conv in conversations:
-        history: list[str] = []
-        for t, turn in enumerate(conv.turns):
-            q = turn.question if mode == "raw" else " ".join(history + [turn.question])
-            yield f"{conv.conv_id}#{t}", conv.company, conv.page_id, q
-            history.append(turn.question)
-
-
-def evaluate(searcher, conversations, query_mode, cfg, scope, k=3):
+def evaluate(searcher, conversations, query_mode, cfg, scope, k=3, memory="none", memory_weight=0.5):
+    """Replay every conversation's questions through search (and page memory), judge pages only."""
     runs, qrels = {}, {}
     began = time.perf_counter()
-    for qid, company, gold, q in turn_queries(conversations, query_mode):
-        key = company if scope == "company" else "ALL"
-        runs[qid] = searcher.page_ranking(q, key, cfg, pages=k)
-        qrels[qid] = {gold}
+    for conv in conversations:
+        mem = PageMemory(memory, weight=memory_weight)
+        key = conv.company if scope == "company" else "ALL"
+        earlier: list[str] = []
+        for t, turn in enumerate(conv.turns):
+            q = build_query(query_mode, earlier, turn.question)
+            found = mem.blend(searcher.page_ranking(q, key, cfg, pages=max(10, k)))
+            runs[f"{conv.conv_id}#{t}"] = found[:k]
+            qrels[f"{conv.conv_id}#{t}"] = {conv.page_id}
+            earlier.append(turn.question)
     report = score_retrieval(runs, qrels, k=k)
     secs = time.perf_counter() - began
     return {
@@ -58,10 +57,14 @@ def main() -> None:
     ap.add_argument("--chunks", default="plain", choices=["plain", "table_aware"])
     ap.add_argument("--scope", default="company", choices=["company", "global"])
     ap.add_argument("--method", default="bm25", choices=["bm25", "dense", "hybrid"])
-    ap.add_argument("--query", default="raw", choices=["raw", "history"])
+    ap.add_argument("--query", default="raw", choices=list(QUERY_MODES))
+    ap.add_argument("--memory", default="none", choices=list(MEMORY_MODES))
+    ap.add_argument("--memory-weight", type=float, default=0.5)
     ap.add_argument("--rerank", action="store_true")
     ap.add_argument("--k", type=int, default=3, help="pages handed to the model")
     ap.add_argument("--all", action="store_true", help="run the full comparison grid")
+    ap.add_argument("--sweep", action="store_true",
+                    help="company scope, table_aware: query modes x memory x rerank (free); uses the tuning split")
     ap.add_argument("--no-trace", action="store_true", help="don't send scores to Langfuse")
     args = ap.parse_args()
 
@@ -69,7 +72,14 @@ def main() -> None:
     print(f"{len(pages)} pages, {len(conversations)} dev conversations, "
           f"{sum(len(c.turns) for c in conversations)} turns")
 
-    if args.all:
+    if args.sweep:
+        from twin.runinfo import split_conversations
+
+        conversations = split_conversations(conversations, "tune")
+        print(f"sweep on the tuning split: {len(conversations)} conversations")
+        grid = [("table_aware", "company", m, q, r, mem)
+                for m in ("bm25", "hybrid") for q in QUERY_MODES for mem in MEMORY_MODES for r in (False, True)]
+    elif args.all:
         grid = [
             (chunks, scope, method, query, rerank)
             for scope in ("company", "global")
@@ -78,29 +88,35 @@ def main() -> None:
             for query in ("raw", "history")
             for rerank in (False,)
         ]
+        grid = [g + ("none",) for g in grid]
     else:
-        grid = [(args.chunks, args.scope, args.method, args.query, args.rerank)]
+        grid = [(args.chunks, args.scope, args.method, args.query, args.rerank, args.memory)]
 
     rows = []
     searchers = {}
-    for chunks, scope, method, query, rerank in grid:
+    for chunks, scope, method, query, rerank, memory in grid:
         key = (chunks, scope)
         if key not in searchers:
-            need_dense = args.all or args.method in {"dense", "hybrid"}
-            searchers[key] = Searcher(chunk_pages(pages, chunks, scope), need_dense=need_dense, need_rerank=args.rerank)
+            need_dense = args.all or args.sweep or args.method in {"dense", "hybrid"}
+            searchers[key] = Searcher(chunk_pages(pages, chunks, scope), need_dense=need_dense, need_rerank=args.rerank or args.sweep)
         cfg = SearchConfig(method=method, rerank=rerank)
-        res = evaluate(searchers[key], conversations, query, cfg, scope, k=args.k)
-        row = {"chunks": chunks, "scope": scope, "method": method, "query": query, "rerank": rerank, **res}
+        res = evaluate(searchers[key], conversations, query, cfg, scope, k=args.k, memory=memory,
+                       memory_weight=args.memory_weight)
+        row = {"chunks": chunks, "scope": scope, "method": method, "query": query, "memory": memory, "rerank": rerank, **res}
         rows.append(row)
-        tag = f"search:{chunks}/{scope}/{method}/{query}" + ("+rerank" if rerank else "")
-        Tracer(tag, {"chunks": chunks, "scope": scope, "method": method, "query": query, "rerank": rerank},
-               on=not args.no_trace).finish_run(res)
-        print(f"{chunks:12} {scope:8} {method:7} {query:8} rerank={rerank!s:5} "
+        tag = f"search:{chunks}/{scope}/{method}/{query}" + ("+rerank" if rerank else "") + (f"+mem" if memory != "none" else "")
+        tracer = Tracer(tag, {"chunks": chunks, "scope": scope, "method": method, "query": query, "rerank": rerank,
+                              "memory": memory}, on=not args.no_trace)
+        tracer.finish_run(res)
+        tracer.log_run({"run_id": f"{tag}-{time.strftime('%Y%m%d-%H%M%S')}", "k": args.k, **res},
+                       dataset=turns_frame(conversations), dataset_name="convfinqa-tune" if args.sweep else "convfinqa-dev",
+                       context="retrieval")
+        print(f"{chunks:12} {scope:8} {method:7} {query:8} mem={memory:5} rerank={rerank!s:5} "
               f"failure@{args.k}={res['failure_at_k']:.3f}  MRR={res['mrr']:.3f}  "
               f"{res['ms_per_question']} ms/q")
 
     OUT.mkdir(exist_ok=True)
-    path = OUT / ("retrieval_grid.json" if args.all else "retrieval_last.json")
+    path = OUT / ("retrieval_sweep.json" if args.sweep else "retrieval_grid.json" if args.all else "retrieval_last.json")
     path.write_text(json.dumps(rows, indent=1))
     print(f"saved {path}")
 

@@ -17,7 +17,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
-from .answer import ANSWER_SYSTEM, REWRITE_SYSTEM, answer_prompt, is_correct, parse_answer, rewrite_prompt
+from .answer import ANSWER_SYSTEM, REWRITE_SYSTEM, answer_prompt, is_correct, parse_reply_value, rewrite_prompt
+from .context import PageMemory, build_query
 from .data import ABSTAIN, Conversation, Page
 from .metrics import extra_scores
 from .retrieval import SearchConfig, Searcher
@@ -26,7 +27,9 @@ from .tracing import Tracer
 
 @dataclass
 class TwinConfig:
-    query: str = "rewrite"  # raw | history | rewrite
+    query: str = "rewrite"  # raw | history | recent | focus | rewrite
+    memory: str = "none"  # none | pages (carry the conversation's best pages forward)
+    memory_weight: float = 0.5
     answer: str = "program"  # direct | program
     scope: str = "company"  # company | global
     pages_in_prompt: int = 3
@@ -66,30 +69,31 @@ def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searc
                      tracer: Tracer | None = None) -> list[TurnRecord]:
     tracer = tracer or Tracer("off", {}, on=False)
     history: list[tuple[str, str]] = []
+    used: list = []  # operands each earlier answer named, shown to the next turn
     records = []
+    memory = PageMemory(cfg.memory, weight=cfg.memory_weight)
     scope_key = conv.company if cfg.scope == "company" else "ALL"
     for t, turn in enumerate(conv.turns):
         started = time.perf_counter()
         with tracer.turn(conv.conv_id, t, turn.question, conv.is_null) as span:
             # 1. search query
-            if cfg.query == "raw":
-                query = turn.question
-            elif cfg.query == "history":
-                query = " ".join([q for q, _ in history] + [turn.question])
+            if cfg.query != "rewrite":
+                query = build_query(cfg.query, [q for q, _ in history], turn.question)
             elif history:
                 query = llm(REWRITE_SYSTEM, rewrite_prompt(history, turn.question), name="rewrite").strip()
             else:
                 query = turn.question
             # 2. retrieve
             with tracer.step("search", as_type="retriever", input={"query": query, "scope": scope_key}) as step:
-                found = searcher.page_ranking(query, scope_key, cfg.search, pages=max(5, cfg.pages_in_prompt))
+                found = searcher.page_ranking(query, scope_key, cfg.search, pages=max(10, cfg.pages_in_prompt))
+                found = memory.blend(found)
                 rank = found.index(conv.page_id) + 1 if conv.page_id in found else 0
                 if step is not None:
                     step.update(output={"pages": found}, metadata={"gold_page": conv.page_id, "gold_page_rank": rank})
             # 3. answer
             context = [pages[p].full_text() for p in found[: cfg.pages_in_prompt]]
-            reply = llm(ANSWER_SYSTEM[cfg.answer], answer_prompt(context, history, turn.question), name="answer")
-            pred = parse_answer(reply, cfg.answer)
+            reply = llm(ANSWER_SYSTEM[cfg.answer], answer_prompt(context, history, turn.question, used), name="answer")
+            pred, operands = parse_reply_value(reply, cfg.answer)
             # 4. score
             record = TurnRecord(
                 conv.conv_id, t, turn.question, query, conv.page_id, rank, 0 < rank <= cfg.pages_in_prompt, pred, turn.gold,
@@ -99,6 +103,7 @@ def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searc
             tracer.finish_turn(span, record)
         records.append(record)
         history.append((turn.question, _fmt(pred)))
+        used.append(operands)
     tracer.finish_conversation(conv.conv_id, records)
     return records
 

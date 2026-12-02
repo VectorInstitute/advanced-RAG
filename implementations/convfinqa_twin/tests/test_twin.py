@@ -144,3 +144,38 @@ def test_tune_and_heldout_are_disjoint_and_stable():
     assert len(tune) == 100 and len(held) == 321
     assert not {c.conv_id for c in tune} & {c.conv_id for c in held}
     assert [c.conv_id for c in tune] == [c.conv_id for c in split_conversations(list(reversed(convs)), "tune")]
+
+
+def test_prompt_obligations_survive():
+    """Every must/never rule is still in the prompts (PIR 'obligation preservation'); the reference is named before the maths."""
+    from twin.answer import ANSWER_SYSTEM
+
+    for mode, text in ANSWER_SYSTEM.items():
+        for needle in ("ONLY the pages", "Do not multiply by 100", "Keep the sign", "abstain", "Never swap"):
+            assert needle in text, (mode, needle)
+    assert ANSWER_SYSTEM["program"].index('"operands"') < ANSWER_SYSTEM["program"].index('"expression"')
+
+
+def test_program_reply_with_refers_to_parses():
+    from twin.answer import parse_answer
+
+    assert parse_answer('{"operands": [{"item": "equipment rents payable", "year": "2007", "value": 103}], "expression": "-10/103", "abstain": false}', "program") == -0.0970874
+
+
+def test_contracts_roundtrip_and_prior_turn_anchor():
+    from twin.answer import ANSWER_SYSTEM, answer_prompt, parse_reply_value
+    from twin.contracts import REPLY_EXAMPLE, ProgramReply
+
+    assert ProgramReply.model_validate_json(REPLY_EXAMPLE.model_dump_json()) == REPLY_EXAMPLE
+    value, ops = parse_reply_value('{"operands":[{"item":"equipment rents payable","year":"2007","value":103}],"expression":"-10/103"}', "program")
+    assert value == -0.0970874 and ops[0].item == "equipment rents payable"
+    prompt = answer_prompt(["page"], [("what is the total of equipment rents payable?", "103")], "and this change as a percent of that total?", [ops])
+    assert "(used: equipment rents payable (2007) = 103)" in prompt
+
+
+def test_bad_reply_is_abstain_not_crash():
+    from twin.answer import parse_reply_value
+    from twin.data import ABSTAIN
+
+    assert parse_reply_value('{"operands": "oops", "expression": "1+1"}', "program")[0] == ABSTAIN
+    assert parse_reply_value("no json here", "program")[0] == ABSTAIN
