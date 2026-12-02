@@ -27,9 +27,20 @@ Run everything from that folder with `uv run --with 'mlflow>=3.18,<3.19' --with 
   turns; on heldout it broke 12 correct turns and fixed none (tables with a year header cell, not columns, misread).
 - Held-out `heldout_final` (commit e6faa5e) scored 0.653 vs 0.795 on tune: tune numbers are optimistic by ~14 points.
 
+- `--pages 5` (run pages5_ops_v2): failure@3 0.054 -> 0.020 but turn accuracy 0.775 vs 0.795 and cost +50%; extra
+  pages add distractors. `--rerank` (run rerank_ops_v2): 0.786 vs 0.795, ~1 s per query; offline it only moves failure@3 0.060 -> 0.043.
+- Laya (local decision model): not adopted. Our errors are wrong table values, not routing; 1k-token context is too short for pages.
+
+## Best config so far (commit after e6faa5e, `--abstain-retry`)
+`--query history --memory pages --method hybrid --chunks table_aware --scope company --pages 3 --answer program --abstain-retry 6`
+- If the model abstains, it is asked once more with the top 6 pages (about 12% of turns, so about +25% cost uncached).
+- Tune: 0.801 (vs 0.795). Held-out `heldout_retry6`: 0.679 vs 0.653 for `heldout_final`; paired difference
+  +2.6 points, 95% CI [+1.2, +4.2], McNemar exact on 1139 turns: 31 fixed vs 2 broken, p = 1e-7. Abstention on
+  unanswerable stayed 1.0. The held-out set has now been used twice, so do not tune further on it.
+
 ## Knobs
 `--query raw|history|recent|focus|rewrite`, `--memory none|pages`, `--method bm25|dense|hybrid`, `--rerank`,
-`--chunks plain|table_aware`, `--pages N`, `--answer direct|program`.
+`--chunks plain|table_aware`, `--pages N`, `--answer direct|program`, `--abstain-retry N`.
 
 ## Where results live
 - `outputs/results.csv` and `outputs/run_<tag>.json`: the full local record (source of truth).

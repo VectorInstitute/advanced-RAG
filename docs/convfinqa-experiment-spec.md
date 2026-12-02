@@ -159,6 +159,10 @@ Estimate before spending, then record the real figure.
 | Budget left on key | _fill_ |
 | Go / no-go | _decide after Stage 2_ |
 
+Spend so far (list-price estimate, Haiku 5.5): about $0.20 per tune run and $0.64 for a full uncached held-out run;
+cached replays cost almost nothing (`heldout_retry6` cost $0.17). Best config and the rejected experiments are in
+[the tuning skill](../implementations/convfinqa_twin/skills/convfinqa-tuning/SKILL.md).
+
 Stop if the projection is above the budget. Use `--family onprem` for exploration in that case.
 
 ## 6. Decision rules
