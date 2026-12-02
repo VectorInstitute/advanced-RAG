@@ -138,6 +138,7 @@ def main() -> None:
         writer.writerows([*rows, summary])
 
     link = tracer.finish_run(summary)
+    run_url = tracer.log_run(summary, out_file)
 
     width = max(len(k) for k in summary)
     for k, v in summary.items():
@@ -154,6 +155,8 @@ def main() -> None:
             pass
     if tracer.mlflow_url and tracer.mlflow:
         print(f"MLflow traces: {tracer.mlflow_url}")
+    if run_url:
+        print(f"MLflow run: {run_url}")
     if link:
         print(f"Langfuse summary trace: {link}")
         print(f"Langfuse conversations: Sessions view, filter tag = {args.tag}")

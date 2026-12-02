@@ -179,6 +179,33 @@ class Tracer:
             ):
                 self.client.create_score(trace_id=span.trace_id, name=name, value=float(value), data_type="NUMERIC")
 
+    def log_run(self, summary: dict[str, Any], artifact: Any = None) -> str | None:
+        """Record the run in MLflow's runs table: settings as params, numbers as metrics, details as artifact.
+
+        This is what makes runs comparable side by side in the UI. Returns the run's URL, or None.
+        """
+        if self.mlflow is None:
+            return None
+        try:
+            params = {k: str(v) for k, v in {**self.settings, **summary}.items()
+                      if not isinstance(v, (int, float)) or isinstance(v, bool) or k in {"n", "pages", "seed"}}
+            metrics = {k: float(v) for k, v in summary.items()
+                       if isinstance(v, (int, float)) and not isinstance(v, bool) and k not in {"n", "pages"}}
+            with self.mlflow.start_run(run_name=summary.get("run_id", self.tag)) as run:
+                self.mlflow.set_tags({"run_tag": self.tag, "convfinqa-twin": "true"})
+                self.mlflow.log_params({k: v[:500] for k, v in params.items()})
+                self.mlflow.log_metrics(metrics)
+                if artifact is not None:
+                    try:  # this server's artifact store can answer 500; params and metrics are already saved
+                        self.mlflow.log_artifact(str(artifact))
+                    except Exception as exc:  # noqa: BLE001
+                        print(f"MLflow artifact upload skipped: {type(exc).__name__} (details stay in outputs/)")
+                exp = run.info.experiment_id
+                return f"{os.environ['MLFLOW_TRACKING_URI'].rstrip('/')}/#/experiments/{exp}/runs/{run.info.run_id}"
+        except Exception as exc:  # noqa: BLE001 - logging must never fail a finished run
+            print(f"MLflow run logging failed: {type(exc).__name__}: {exc}")
+            return None
+
     # -- per conversation and per run ------------------------------------------
     def session(self, conv_id: str) -> str:
         return f"{self.tag}:{conv_id}"
