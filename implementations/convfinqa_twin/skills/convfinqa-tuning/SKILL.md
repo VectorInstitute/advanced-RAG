@@ -43,6 +43,10 @@ Run everything from that folder with `uv run --with 'mlflow>=3.18,<3.19' --with 
   `abstain_retry6`; paired CI [-1.2, +1.5] points, only 2 turns changed each way (McNemar p = 1.0), accuracy after an
   earlier error 0.28 vs 0.30, longer prompts. Tie, so the cheaper setup stays. The cascade is mostly an upstream
   wrong-value problem, not a carry-forward formatting problem. Not run on held-out.
+- `--verify` (run verify_ops, tune): a second Haiku call re-checks each operand's row label and year column against the
+  page and may correct the reply. 0.7835 vs 0.8006 for `abstain_retry6`; paired CI [-0.6, +4.7] points in favour of no
+  verification, McNemar 8 vs 2 (p = 0.11), about 4x the cost per run uncached. Haiku re-checking itself changes correct
+  answers as often as it fixes wrong ones. Rejected; not run on held-out.
 - Retrieval-only runs in MLflow (`search:...`) have no answer-side metrics by design; `run_retrieval.py` now also logs
   hit@1/3/5 and nDCG@5.
 
@@ -56,7 +60,7 @@ Run everything from that folder with `uv run --with 'mlflow>=3.18,<3.19' --with 
 ## Knobs
 `--query raw|history|recent|focus|rewrite`, `--memory none|pages`, `--method bm25|dense|hybrid`, `--rerank`,
 `--chunks plain|table_aware`, `--pages N`, `--answer direct|program`, `--abstain-retry N`,
-`--carry operands|expr` (show earlier turns' computed expression too).
+`--carry operands|expr` (show earlier turns' computed expression too), `--verify` (rejected second pass).
 
 ## Where results live
 - `outputs/results.csv` and `outputs/run_<tag>.json`: the full local record (source of truth).
