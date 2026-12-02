@@ -12,6 +12,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from aieng.advanced_rag.tracing.langfuse import init_langfuse_tracing, langfuse_trace
 from aieng.advanced_rag import spend
 from aieng.advanced_rag.agents.tools import ToolFunction
 from aieng.advanced_rag.metering import UsageMeter
@@ -322,17 +323,24 @@ def main() -> None:
             corpus = replace(corpus, questions=tuple(selected))
         models = choose_models(show=True)
         try:
-            report = asyncio.run(
-                run(
-                    corpus,
-                    args.method,
-                    args.output,
-                    args.cache_dir,
-                    workers=args.workers,
-                    response_cache=args.response_cache_dir,
-                    models=models,
+            init_langfuse_tracing()
+            with langfuse_trace(
+                f"ri2-{args.corpus}-{args.method}",
+                tags=["ri2", args.corpus, args.method],
+                metadata={"models": models.as_dict(), "questions": len(corpus.questions)},
+            ) as trace:
+                report = asyncio.run(
+                    run(
+                        corpus,
+                        args.method,
+                        args.output,
+                        args.cache_dir,
+                        workers=args.workers,
+                        response_cache=args.response_cache_dir,
+                        models=models,
+                    )
                 )
-            )
+            print("Langfuse trace:", trace.trace_url)
         finally:
             print(spend.report())
     print(json.dumps({k: report.get(k) for k in ("completed", "coverage_complete", "scores")}, indent=2))
