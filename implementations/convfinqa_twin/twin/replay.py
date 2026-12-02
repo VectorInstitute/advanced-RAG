@@ -33,6 +33,7 @@ class TwinConfig:
     answer: str = "program"  # direct | program
     scope: str = "company"  # company | global
     pages_in_prompt: int = 3
+    abstain_retry_pages: int = 0  # >0: when the model abstains, ask once more with this many pages (0 = off)
     search: SearchConfig = None  # type: ignore[assignment]
 
     def __post_init__(self) -> None:
@@ -94,6 +95,12 @@ def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searc
             context = [pages[p].full_text() for p in found[: cfg.pages_in_prompt]]
             reply = llm(ANSWER_SYSTEM[cfg.answer], answer_prompt(context, history, turn.question, used), name="answer")
             pred, operands = parse_reply_value(reply, cfg.answer)
+            if pred == ABSTAIN and cfg.abstain_retry_pages > cfg.pages_in_prompt:
+                wider = [pages[p].full_text() for p in found[: cfg.abstain_retry_pages]]
+                retry = llm(ANSWER_SYSTEM[cfg.answer], answer_prompt(wider, history, turn.question, used), name="answer_retry")
+                pred2, operands2 = parse_reply_value(retry, cfg.answer)
+                if pred2 != ABSTAIN:
+                    reply, pred, operands = retry, pred2, operands2
             # 4. score
             record = TurnRecord(
                 conv.conv_id, t, turn.question, query, conv.page_id, rank, 0 < rank <= cfg.pages_in_prompt, pred, turn.gold,
