@@ -128,6 +128,8 @@ class FintracQuestion:
     split: str
     documents: tuple[str, ...]
     supporting_ids: tuple[str, ...]
+    items: tuple[str, ...] = ()
+    answer_check: str = ""
 
     @property
     def is_answerable(self) -> bool:
@@ -555,6 +557,8 @@ def load_questions(
         by_doc.setdefault(p.passage_id.split("::")[1], []).append(p)
     questions, missing = [], []
     for row in payload["questions"]:
+        # "cross-split" questions span both publication partitions; they load
+        # only when no split is requested.
         if split is not None and row["split"] != split:
             continue
         if not include_null and not row["answers"]:
@@ -581,6 +585,8 @@ def load_questions(
                 split=row["split"],
                 documents=tuple(row["documents"]),
                 supporting_ids=tuple(dict.fromkeys(supports)),
+                items=tuple(row.get("items", ())),
+                answer_check=row.get("answer_check", ""),
             )
         )
     if missing:
@@ -593,3 +599,76 @@ def load_questions(
 def questions_sha256(path: Path) -> str:
     """Digest of the committed question file, recorded in run provenance."""
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# List answers and the answer audit
+# ---------------------------------------------------------------------------
+
+
+def squash(text: str) -> str:
+    """Normalize and keep only letters and digits, for item matching."""
+    return re.sub(r"[^a-z0-9]", "", normalize(text))
+
+
+def item_recall(answer: str, items: Sequence[str]) -> float:
+    """Return the share of required ``items`` that ``answer`` names.
+
+    Matching ignores case, punctuation, spacing and ``#``/``*`` prefixes, so
+    "#ProjectLEGION" names the item "LEGION" and "high risk exchanges" names
+    "high-risk exchange". Questions without items score 1.0 for any answer.
+    """
+    if not items:
+        return 1.0
+    text = squash(answer)
+    return sum(squash(item) in text for item in items) / len(items)
+
+
+def audit_answers(path: Path, snapshot: Snapshot, *, window: int = 1) -> list[str]:
+    """Check each answer against its evidence; return problems, empty if none.
+
+    The check depends on the question's ``answer_check``:
+
+    * ``span``: an accepted answer appears in a passage holding an anchor or in
+      one of its ``window`` neighbours.
+    * ``items``: every required item appears in those passages or in the title
+      of an evidence publication.
+    * ``title``: every required item appears in an evidence publication title.
+    * ``derived``: the answer is reasoned from the evidence (an order, a
+      comparison, yes or no) and is reviewed by hand, so it is skipped here.
+    """
+    questions = load_questions(path, snapshot.passages)
+    position = {p.passage_id: i for i, p in enumerate(snapshot.passages)}
+    titles = {p.slug: p.title for p in snapshot.publications}
+    problems = []
+    for q in questions:
+        if not q.answers or q.answer_check == "derived":
+            continue
+        nearby: set[int] = set()
+        for pid in q.supporting_ids:
+            i = position[pid]
+            nearby.update(range(max(0, i - window), i + window + 1))
+        texts = [
+            f"{snapshot.passages[i].title} {snapshot.passages[i].text}"
+            for i in sorted(nearby)
+            if i < len(snapshot.passages)
+            and snapshot.passages[i].passage_id.split("::")[1] in q.documents
+        ]
+        doc_titles = [titles.get(d, "") for d in q.documents]
+        if q.answer_check == "span":
+            haystack = normalize(" ".join(texts))
+            if not any(normalize(a) in haystack for a in q.answers):
+                problems.append(
+                    f"{q.question_id}: no accepted answer near its evidence"
+                )
+        elif q.answer_check in ("items", "title"):
+            pool = doc_titles if q.answer_check == "title" else [*texts, *doc_titles]
+            squashed = [squash(t) for t in pool]
+            for item in q.items:
+                if not any(squash(item) in t for t in squashed):
+                    problems.append(
+                        f"{q.question_id}: item {item!r} not in its evidence"
+                    )
+        else:
+            problems.append(f"{q.question_id}: unknown answer_check {q.answer_check!r}")
+    return problems

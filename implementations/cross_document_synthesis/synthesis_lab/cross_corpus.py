@@ -76,7 +76,7 @@ PLANS = (
     CorpusPlan(
         "fintrac-test",
         "FINTRAC (test split)",
-        "Single- and cross-publication questions over FINTRAC intelligence",
+        "Lookups, cross-publication, list and compliance-scenario questions over FINTRAC intelligence",
         0,
         False,
         "a pinned snapshot from build_fintrac_corpus.py",
@@ -313,3 +313,36 @@ def fintrac_questions() -> dict[str, dict[str, Any]]:
     """Return the committed FINTRAC questions by ID (no article text)."""
     payload = json.loads((LAB / "fintrac" / "questions.json").read_text())
     return {q["id"]: q for q in payload["questions"]}
+
+
+def item_recall_rows(
+    reports: Mapping[str, Mapping[str, Any]], questions: Mapping[str, Mapping[str, Any]]
+) -> list[dict[str, Any]]:
+    """Mean item recall per method and category for questions with required items.
+
+    List and scenario answers can be right in substance and still score low
+    token F1, so each answer is also scored by the share of required items it
+    names. Abstentions and failures score zero.
+    """
+    from aieng.advanced_rag.corpora.fintrac import item_recall  # noqa: PLC0415
+
+    rows = []
+    for method, report in reports.items():
+        totals: dict[str, list[float]] = {}
+        for record in report.get("records", []):
+            q = questions.get(record["question_id"])
+            if not q or not q.get("items"):
+                continue
+            spoken = "" if record.get("abstained", True) or record.get("failure") else record.get("answer", "")
+            totals.setdefault(q["category"], []).append(item_recall(spoken, q["items"]))
+        for category, scores in sorted(totals.items()):
+            rows.append(
+                {
+                    "method": method,
+                    "category": category,
+                    "questions": len(scores),
+                    "item_recall": sum(scores) / len(scores),
+                    "complete": sum(score == 1.0 for score in scores) / len(scores),
+                }
+            )
+    return rows

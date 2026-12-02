@@ -162,9 +162,10 @@ allocation, not on a login node.
 - **NaturalQuestions:** pinned, digest-checked single-hop control with 1,000
   questions over 9,633 passages, accepted answer aliases, and support mappings.
 
-- **FINTRAC:** 27 strategic intelligence publications with 98 authored
-  questions (single-document, cross-document and null) in fixed train/test
-  splits. Article text is fetched to the local cache; see
+- **FINTRAC:** 27 strategic intelligence publications with 149 authored
+  questions (lookups, cross-publication, aggregation, compliance scenarios and
+  nulls), split by publication so no test publication appears in training.
+  Article text is fetched to the local cache; see
   [fintrac/README.md](fintrac/README.md).
 
 [CORPUS.md](CORPUS.md) records source revisions, digests, attribution, and rights.

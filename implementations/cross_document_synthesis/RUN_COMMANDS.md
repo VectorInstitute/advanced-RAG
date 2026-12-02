@@ -155,8 +155,10 @@ python $LAB/build_fintrac_corpus.py --offline   # re-check the cached snapshot, 
 python $LAB/build_fintrac_corpus.py --allow-drift   # report changed pages instead of failing
 ```
 
-Corpus names are `fintrac-train` (56 answerable questions), `fintrac-test` (36)
-and `fintrac` (both). Tune on train; run test once.
+Corpus names are `fintrac-train` (80 answerable questions on 18 publications),
+`fintrac-test` (60 on the other 9) and `fintrac` (both, plus 3 questions that
+span the two). No publication appears in both splits. Tune on train; run test
+once.
 
 ```bash
 for method in dense decomposition ircot; do
@@ -166,8 +168,12 @@ for method in dense decomposition ircot; do
 done
 ```
 
-`--per-category 0` matters here: the default of 10 would cut the 30 single-doc
-test questions to 10.
+`--per-category 0` matters here: the default of 10 would cut the 28 single-doc
+and 16 cross-doc test questions to 10 each.
+
+The build also runs an answer audit: every answer marked `span`, `items` or
+`title` in `questions.json` must be found in its evidence passages or
+publication titles, so a page edit that changes an answer fails the build.
 
 ## 5. Replay and pair any set of arms (no model calls)
 
