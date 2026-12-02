@@ -20,6 +20,13 @@ Run everything from that folder with `uv run --with 'mlflow>=3.18,<3.19' --with 
    expression got copied onto unrelated questions), and judge every change on the tune split (see docs/PIR_v2.5.pdf).
 7. Never print or commit `.env`. The model key comes from `ANTHROPIC_API_KEY` (direct Anthropic, `claude-haiku-5-5`).
 
+## Tried and rejected (free offline tests, tune split)
+- Year-aware retrieval boost (pages whose report year equals the latest year mentioned): worse at every strength,
+  failure@3 0.054 -> 0.077+. The gold page matches the latest mentioned year only ~70% of the time.
+- Year-column check on operands (swap a value read from the wrong year column): about 1 true catch in 100 tune
+  turns; on heldout it broke 12 correct turns and fixed none (tables with a year header cell, not columns, misread).
+- Held-out `heldout_final` (commit e6faa5e) scored 0.653 vs 0.795 on tune: tune numbers are optimistic by ~14 points.
+
 ## Knobs
 `--query raw|history|recent|focus|rewrite`, `--memory none|pages`, `--method bm25|dense|hybrid`, `--rerank`,
 `--chunks plain|table_aware`, `--pages N`, `--answer direct|program`.
