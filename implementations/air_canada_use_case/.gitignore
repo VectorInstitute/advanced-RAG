@@ -1,0 +1,5 @@
+data/aco/
+__pycache__/
+.pytest_cache/
+data/prepared/
+outputs/

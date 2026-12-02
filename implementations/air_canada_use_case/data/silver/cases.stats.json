@@ -1,0 +1,30 @@
+{
+  "pages": 100,
+  "cases": 489,
+  "rejected": {
+    "generation_error:ValidationError": 1,
+    "unsupported_quote": 6,
+    "missing_facts": 6
+  },
+  "generator_model": "global.anthropic.claude-sonnet-5",
+  "prompt_version": "silver-v4",
+  "git_revision": "ef8304f9e10b015b259742df3e9d84de2e18e1b8",
+  "generated_at": "2026-10-22T17:38:05+00:00",
+  "pages_excluded": 0,
+  "pages_excluded_url": 0,
+  "pages_excluded_french": 0,
+  "pages_excluded_aco_home": 0,
+  "pages_excluded_retired": 0,
+  "pages_input": 100,
+  "pages_generated": 100,
+  "cases_existing": 0,
+  "cases_new": 489,
+  "cases_by_language": {
+    "en": 245,
+    "fr": 244
+  },
+  "languages": [
+    "en",
+    "fr"
+  ]
+}
