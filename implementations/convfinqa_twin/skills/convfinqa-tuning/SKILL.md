@@ -29,7 +29,18 @@ Run everything from that folder with `uv run --with 'mlflow>=3.18,<3.19' --with 
 
 - `--pages 5` (run pages5_ops_v2): failure@3 0.054 -> 0.020 but turn accuracy 0.775 vs 0.795 and cost +50%; extra
   pages add distractors. `--rerank` (run rerank_ops_v2): 0.786 vs 0.795, ~1 s per query; offline it only moves failure@3 0.060 -> 0.043.
-- Laya (local decision model): not adopted. Our errors are wrong table values, not routing; 1k-token context is too short for pages.
+- Laya (local decision model, `pip install laya`, free, CPU): rejected. Tried only the operation classifier (experiment C):
+  it agreed with Haiku's operation on 50.8% of 319 tune turns (53.6% on correct turns, 37.0% on wrong ones; mostly
+  "lookup" vs ratio/sum) and took about 1.4 s per call on CPU. Page-choice and answerable-vs-abstain tests were not run
+  (stopped by the user). Our errors are wrong table values, not routing.
+- Retry on wording mismatch (regex on the question wording vs the model's `operation`; offline, no tokens): flagged turns
+  are wrong 24% of the time on tune vs a 20% base rate (35% vs 32% on held-out), so it barely separates errors. Rejected.
+- Retry on expression mismatch (operation says difference but expression divides, or the reverse): flags 3 tune and 15
+  held-out turns; nothing to retry. Rejected.
+- Error cascade (offline): a turn after an earlier error in the same conversation is wrong 70-74% of the time vs 6-10%
+  when all earlier turns were right (tune 54 and held-out 295 turns after an error). This is what `--carry expr` targets.
+- Retrieval-only runs in MLflow (`search:...`) have no answer-side metrics by design; `run_retrieval.py` now also logs
+  hit@1/3/5 and nDCG@5.
 
 ## Best config so far (commit after e6faa5e, `--abstain-retry`)
 `--query history --memory pages --method hybrid --chunks table_aware --scope company --pages 3 --answer program --abstain-retry 6`
@@ -40,7 +51,8 @@ Run everything from that folder with `uv run --with 'mlflow>=3.18,<3.19' --with 
 
 ## Knobs
 `--query raw|history|recent|focus|rewrite`, `--memory none|pages`, `--method bm25|dense|hybrid`, `--rerank`,
-`--chunks plain|table_aware`, `--pages N`, `--answer direct|program`, `--abstain-retry N`.
+`--chunks plain|table_aware`, `--pages N`, `--answer direct|program`, `--abstain-retry N`,
+`--carry operands|expr` (show earlier turns' computed expression too).
 
 ## Where results live
 - `outputs/results.csv` and `outputs/run_<tag>.json`: the full local record (source of truth).

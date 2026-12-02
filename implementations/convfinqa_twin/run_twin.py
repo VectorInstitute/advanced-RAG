@@ -73,6 +73,7 @@ def main() -> None:
     ap.add_argument("--chunks", default="plain", choices=["plain", "table_aware"])
     ap.add_argument("--scope", default="company", choices=["company", "global"])
     ap.add_argument("--pages", type=int, default=3, help="pages pasted into the prompt")
+    ap.add_argument("--carry", default="operands", choices=["operands", "expr"], help="what earlier turns show the model: operands, or operands + computed expression")
     ap.add_argument("--abstain-retry", type=int, default=0, help="if the model abstains, retry once with this many pages (0 = off)")
     ap.add_argument("--family", default="anthropic", help="anthropic | google | openai | onprem")
     ap.add_argument("--model", default=None, help="override the generation model, e.g. claude-opus-5-5")
@@ -111,12 +112,12 @@ def main() -> None:
     need_dense = args.method in {"dense", "hybrid"}
     searcher = Searcher(chunk_pages(pages, args.chunks, args.scope), need_dense=need_dense, need_rerank=args.rerank)
     cfg = TwinConfig(
-        query=args.query, memory=args.memory, answer=args.answer, scope=args.scope, pages_in_prompt=args.pages, abstain_retry_pages=args.abstain_retry,
+        query=args.query, memory=args.memory, answer=args.answer, scope=args.scope, pages_in_prompt=args.pages, carry=args.carry, abstain_retry_pages=args.abstain_retry,
         search=SearchConfig(method=args.method, rerank=args.rerank),
     )
 
     settings = dict(model=model, query=args.query, memory=args.memory, answer=args.answer, method=args.method, rerank=args.rerank,
-                    chunks=args.chunks, scope=args.scope, pages=args.pages, abstain_retry=args.abstain_retry, n=len(sample))
+                    chunks=args.chunks, scope=args.scope, pages=args.pages, abstain_retry=args.abstain_retry, carry=args.carry, n=len(sample))
     ids = dict(config_id=runinfo.config_id(settings),
                prompt_hash=runinfo.prompt_hash(ANSWER_SYSTEM, REWRITE_SYSTEM),
                git_sha=runinfo.git_sha(), git_commit=runinfo.git_full(), sample_id=runinfo.sample_id(sample), split=args.split,

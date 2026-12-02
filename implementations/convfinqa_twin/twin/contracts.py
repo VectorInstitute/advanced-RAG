@@ -55,10 +55,12 @@ class PriorTurn(BaseModel):
     question: str
     answer: str
     operands: list[Operand] = Field(default_factory=list)
+    expression: str = ""  # shown only when the run carries expressions forward (--carry expr)
 
     def render(self) -> str:
         used = "; ".join(o.render() for o in self.operands)
-        return f"Q: {self.question}\nA: {self.answer}" + (f"\n(used: {used})" if used else "")
+        computed = f"\n(computed: {self.expression})" if self.expression else ""
+        return f"Q: {self.question}\nA: {self.answer}" + (f"\n(used: {used})" if used else "") + computed
 
 
 # Placeholders, not a worked sum: a concrete example such as (100 - 80) / 80 made the model copy its shape

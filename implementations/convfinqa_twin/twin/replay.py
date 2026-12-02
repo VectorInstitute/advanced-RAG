@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from .answer import ANSWER_SYSTEM, REWRITE_SYSTEM, answer_prompt, is_correct, parse_reply_value, rewrite_prompt
+from .contracts import ProgramReply, parse_reply
 from .context import PageMemory, build_query
 from .data import ABSTAIN, Conversation, Page
 from .metrics import extra_scores
@@ -33,6 +34,7 @@ class TwinConfig:
     answer: str = "program"  # direct | program
     scope: str = "company"  # company | global
     pages_in_prompt: int = 3
+    carry: str = "operands"  # operands | expr (also show each earlier turn's computed expression)
     abstain_retry_pages: int = 0  # >0: when the model abstains, ask once more with this many pages (0 = off)
     search: SearchConfig = None  # type: ignore[assignment]
 
@@ -66,11 +68,17 @@ def _fmt(value: float | str) -> str:
     return "I don't know" if value == ABSTAIN else str(value)
 
 
+def _expression(raw: str) -> str:
+    parsed = parse_reply(raw, True)
+    return parsed.expression if isinstance(parsed, ProgramReply) else ""
+
+
 def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searcher, llm, cfg: TwinConfig,
                      tracer: Tracer | None = None) -> list[TurnRecord]:
     tracer = tracer or Tracer("off", {}, on=False)
     history: list[tuple[str, str]] = []
     used: list = []  # operands each earlier answer named, shown to the next turn
+    exprs: list[str] = []  # expression each earlier answer computed (shown only with carry=expr)
     records = []
     memory = PageMemory(cfg.memory, weight=cfg.memory_weight)
     scope_key = conv.company if cfg.scope == "company" else "ALL"
@@ -93,11 +101,11 @@ def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searc
                     step.update(output={"pages": found}, metadata={"gold_page": conv.page_id, "gold_page_rank": rank})
             # 3. answer
             context = [pages[p].full_text() for p in found[: cfg.pages_in_prompt]]
-            reply = llm(ANSWER_SYSTEM[cfg.answer], answer_prompt(context, history, turn.question, used), name="answer")
+            reply = llm(ANSWER_SYSTEM[cfg.answer], answer_prompt(context, history, turn.question, used, exprs), name="answer")
             pred, operands = parse_reply_value(reply, cfg.answer)
             if pred == ABSTAIN and cfg.abstain_retry_pages > cfg.pages_in_prompt:
                 wider = [pages[p].full_text() for p in found[: cfg.abstain_retry_pages]]
-                retry = llm(ANSWER_SYSTEM[cfg.answer], answer_prompt(wider, history, turn.question, used), name="answer_retry")
+                retry = llm(ANSWER_SYSTEM[cfg.answer], answer_prompt(wider, history, turn.question, used, exprs), name="answer_retry")
                 pred2, operands2 = parse_reply_value(retry, cfg.answer)
                 if pred2 != ABSTAIN:
                     reply, pred, operands = retry, pred2, operands2
@@ -111,6 +119,7 @@ def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searc
         records.append(record)
         history.append((turn.question, _fmt(pred)))
         used.append(operands)
+        exprs.append(_expression(reply) if cfg.carry == "expr" and pred != ABSTAIN else "")
     tracer.finish_conversation(conv.conv_id, records)
     return records
 

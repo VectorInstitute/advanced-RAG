@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import math
 import time
 from pathlib import Path
 
@@ -30,7 +31,7 @@ OUT = Path(__file__).parent / "outputs"
 
 def evaluate(searcher, conversations, query_mode, cfg, scope, k=3, memory="none", memory_weight=0.5):
     """Replay every conversation's questions through search (and page memory), judge pages only."""
-    runs, qrels = {}, {}
+    runs, qrels, ranks = {}, {}, []
     began = time.perf_counter()
     for conv in conversations:
         mem = PageMemory(memory, weight=memory_weight)
@@ -39,14 +40,20 @@ def evaluate(searcher, conversations, query_mode, cfg, scope, k=3, memory="none"
         for t, turn in enumerate(conv.turns):
             q = build_query(query_mode, earlier, turn.question)
             found = mem.blend(searcher.page_ranking(q, key, cfg, pages=max(10, k)))
+            ranks.append(found.index(conv.page_id) + 1 if conv.page_id in found else 0)  # 0 = not in the top 10
             runs[f"{conv.conv_id}#{t}"] = found[:k]
             qrels[f"{conv.conv_id}#{t}"] = {conv.page_id}
             earlier.append(turn.question)
     report = score_retrieval(runs, qrels, k=k)
     secs = time.perf_counter() - began
+    n = max(1, len(ranks))
     return {
         "failure_at_k": report.retrieval_failure_rate,
         "mrr": report.mrr,
+        "hit_at_1": round(sum(1 for r in ranks if 0 < r <= 1) / n, 4),
+        "hit_at_3": round(sum(1 for r in ranks if 0 < r <= 3) / n, 4),
+        "hit_at_5": round(sum(1 for r in ranks if 0 < r <= 5) / n, 4),
+        "ndcg_at_5": round(sum(1 / math.log2(r + 1) for r in ranks if 0 < r <= 5) / n, 4),
         "questions": report.queries,
         "ms_per_question": round(1000 * secs / max(1, report.queries), 1),
     }
