@@ -1,0 +1,62 @@
+"""Who/what/which-data identifiers stamped on every run, so runs can be told apart later.
+
+* split_conversations: a fixed tuning sample (100) and the held-out rest, the same every time.
+  Tune on "tune"; report final numbers on "heldout" only (spec section 2a).
+* config_id: hash of the settings that define the pipeline (not the tag or n).
+* prompt_hash: hash of the prompt templates, so a prompt edit changes it.
+* git_sha: the code version ("-dirty" if there are uncommitted changes).
+* sample_id: hash of the exact conversation ids replayed.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import random
+import subprocess
+from pathlib import Path
+
+TUNE_SIZE = 100
+SPLIT_SEED = 2024  # fixed forever: changing it would move questions between tune and heldout
+
+
+def _hash(obj) -> str:
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, default=str).encode()).hexdigest()[:10]
+
+
+def split_conversations(conversations: list, split: str) -> list:
+    """split: tune | heldout | all. Tune and heldout never overlap and together cover everything."""
+    if split == "all":
+        return list(conversations)
+    ordered = sorted(conversations, key=lambda c: c.conv_id)
+    tune_ids = {c.conv_id for c in random.Random(SPLIT_SEED).sample(ordered, min(TUNE_SIZE, len(ordered)))}
+    if split == "tune":
+        return [c for c in ordered if c.conv_id in tune_ids]
+    if split == "heldout":
+        return [c for c in ordered if c.conv_id not in tune_ids]
+    raise ValueError(f"unknown split {split!r}")
+
+
+def config_id(settings: dict) -> str:
+    keys = ("model", "query", "answer", "method", "rerank", "chunks", "scope", "pages")
+    return _hash({k: settings.get(k) for k in keys})
+
+
+def prompt_hash(*templates: str) -> str:
+    return _hash(list(templates))
+
+
+def sample_id(conversations: list) -> str:
+    return _hash(sorted(c.conv_id for c in conversations))
+
+
+def git_sha(repo: Path | None = None) -> str:
+    cwd = repo or Path(__file__).parent
+    try:
+        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=cwd, capture_output=True, text=True,
+                             check=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=cwd,
+                               capture_output=True, text=True, check=True).stdout.strip()
+        return sha + ("-dirty" if dirty else "")
+    except Exception:  # noqa: BLE001
+        return "unknown"

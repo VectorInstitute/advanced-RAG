@@ -133,3 +133,14 @@ def test_score_groups_switch_from_env():
         enabled_groups({"TWIN_SCORES": "bogus"})
     out = extra_scores([rec()], {}, groups=["retrieval"])
     assert "hit_at_3" in out and "latency_p50_s" not in out
+
+
+def test_tune_and_heldout_are_disjoint_and_stable():
+    from twin.data import Conversation
+    from twin.runinfo import split_conversations
+
+    convs = [Conversation(conv_id=f"c{i}", page_id="p", company="x") for i in range(421)]
+    tune, held = split_conversations(convs, "tune"), split_conversations(convs, "heldout")
+    assert len(tune) == 100 and len(held) == 321
+    assert not {c.conv_id for c in tune} & {c.conv_id for c in held}
+    assert [c.conv_id for c in tune] == [c.conv_id for c in split_conversations(list(reversed(convs)), "tune")]

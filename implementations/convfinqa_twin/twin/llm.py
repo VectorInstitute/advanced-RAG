@@ -30,9 +30,9 @@ class LLM:
             from openai import OpenAI
 
         from aieng.advanced_rag.metering import meter_client
-        from aieng.advanced_rag.proxy import resolve_api_key, resolve_base_url
+        from aieng.advanced_rag.proxy import KEY_NAMES, resolve_api_key, resolve_base_url
 
-        self.client = meter_client(OpenAI(api_key=resolve_api_key(), base_url=resolve_base_url()))
+        self.client = meter_client(OpenAI(api_key=resolve_api_key(names=("LLM_API_KEY", *KEY_NAMES)), base_url=resolve_base_url()))
         self.model = choice.model
         self.params = choice.request_params(max_tokens=max_tokens, temperature=0.0)
         CACHE.mkdir(parents=True, exist_ok=True)

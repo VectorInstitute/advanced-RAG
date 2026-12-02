@@ -22,7 +22,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from twin.data import load, make_null_conversations  # noqa: E402
 from twin.envfile import load_env  # noqa: E402
+from twin.answer import ANSWER_SYSTEM, REWRITE_SYSTEM  # noqa: E402
 from twin.llm import LLM, FakeLLM  # noqa: E402
+from twin import runinfo  # noqa: E402
 from twin.replay import TwinConfig, as_rows, run_all, summarise  # noqa: E402
 from twin.retrieval import SearchConfig, Searcher, chunk_pages  # noqa: E402
 from twin.tracing import Tracer  # noqa: E402
@@ -60,6 +62,9 @@ def main() -> None:
     ap.add_argument("--tag", default="run", help="name for this run in results.csv")
     ap.add_argument("--n", type=int, default=100, help="conversations to replay (421 = all)")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--split", default="all", choices=["tune", "heldout", "all"],
+                    help="tune = the fixed 100-conversation tuning sample; heldout = the rest (final report); all = both")
+    ap.add_argument("--overwrite", action="store_true", help="allow reusing a --tag that already has a saved run")
     ap.add_argument("--query", default="rewrite", choices=["raw", "history", "rewrite"])
     ap.add_argument("--answer", default="program", choices=["direct", "program"])
     ap.add_argument("--method", default="bm25", choices=["bm25", "dense", "hybrid"])
@@ -75,8 +80,13 @@ def main() -> None:
     ap.add_argument("--no-trace", action="store_true", help="don't send this run to Langfuse")
     args = ap.parse_args()
 
+    out_file = OUT / f"run_{args.tag}.json"
+    if out_file.exists() and not args.overwrite and not args.dry_run:
+        sys.exit(f"{out_file.name} already exists. Pick a new --tag, or pass --overwrite to replace it.")
+
     pages, conversations = load()
-    sample = random.Random(args.seed).sample(conversations, min(args.n, len(conversations)))
+    pool = runinfo.split_conversations(conversations, args.split)
+    sample = random.Random(args.seed).sample(pool, min(args.n, len(pool)))
     nulls = make_null_conversations(conversations, pages, fraction=args.nulls * len(sample) / len(conversations))
     print(f"replaying {len(sample)} conversations ({sum(len(c.turns) for c in sample)} turns) "
           f"+ {len(nulls)} unanswerable questions")
@@ -98,22 +108,27 @@ def main() -> None:
 
     settings = dict(model=model, query=args.query, answer=args.answer, method=args.method, rerank=args.rerank,
                     chunks=args.chunks, scope=args.scope, pages=args.pages, n=len(sample))
+    ids = dict(config_id=runinfo.config_id(settings),
+               prompt_hash=runinfo.prompt_hash(ANSWER_SYSTEM, REWRITE_SYSTEM),
+               git_sha=runinfo.git_sha(), sample_id=runinfo.sample_id(sample), split=args.split,
+               run_id=f"{args.tag}-{time.strftime('%Y%m%d-%H%M%S')}")
+    settings.update(ids)
     tracer = Tracer(args.tag, settings, on=not (args.dry_run or args.no_trace))
-    print("Langfuse tracing:", "ON" if tracer.on else "off")
+    print("Langfuse tracing:", "ON" if tracer.lf else "off", "| MLflow tracing:", "ON" if tracer.mlflow else "off")
 
     began = time.perf_counter()
     records = run_all(sample + nulls, pages, searcher, llm, cfg, workers=args.workers, tracer=tracer)
     summary = summarise(records, pages)
     summary.update(tag=args.tag, model=model, query=args.query, answer=args.answer, method=args.method,
                    rerank=args.rerank, chunks=args.chunks, scope=args.scope, pages=args.pages, n=len(sample),
-                   seconds=round(time.perf_counter() - began, 1))
+                   seconds=round(time.perf_counter() - began, 1), **ids)
     summary.update(cost_fields(llm, len(sample)))
     correct_turns = sum(1 for r in records if r.correct and not r.is_null)
     summary["cost_per_correct_turn_usd"] = round(summary["cost_usd"] / correct_turns, 5) if correct_turns else None
     summary["tokens_per_correct_turn"] = round((llm.input_tokens + llm.output_tokens) / correct_turns) if correct_turns else None
 
     OUT.mkdir(exist_ok=True)
-    (OUT / f"run_{args.tag}.json").write_text(json.dumps({"summary": summary, "turns": as_rows(records)}, indent=1))
+    out_file.write_text(json.dumps({"summary": summary, "turns": as_rows(records)}, indent=1))
     table = OUT / "results.csv"
     rows = list(csv.DictReader(table.open())) if table.exists() else []
     fields = list(dict.fromkeys([*(rows[0].keys() if rows else []), *summary]))  # old columns + any new ones
@@ -127,7 +142,7 @@ def main() -> None:
     width = max(len(k) for k in summary)
     for k, v in summary.items():
         print(f"{k:<{width}}  {v}")
-    print(f"\nper-turn details: {OUT / f'run_{args.tag}.json'}\ncomparison table: {table}")
+    print(f"\nper-turn details: {out_file}\ncomparison table: {table}")
     print(f"\nthis run cost ${summary['cost_usd']:.4f} "
           f"({summary['model_calls']} model calls, {summary['cached_calls']} from cache at $0)")
     if not args.dry_run:
@@ -137,6 +152,8 @@ def main() -> None:
             print(spend.report())  # team key: budget left, spent so far
         except Exception:  # noqa: BLE001
             pass
+    if tracer.mlflow_url and tracer.mlflow:
+        print(f"MLflow traces: {tracer.mlflow_url}")
     if link:
         print(f"Langfuse summary trace: {link}")
         print(f"Langfuse conversations: Sessions view, filter tag = {args.tag}")

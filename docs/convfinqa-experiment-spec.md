@@ -39,6 +39,46 @@ F7 and F8 are secondary. Run them only after F1 to F6 are done.
 Fixed for every run: `--n 100`, `--seed 7`, `--nulls 0.25`, same model family. Changing any of these
 makes runs incomparable, so a different value starts a new baseline.
 
+## 2a. Data split and leakage rules
+
+How the data is split (checked against `~/team/convfinqa/data/`):
+
+| File | Conversations | Unique pages | Role today |
+| --- | --- | --- | --- |
+| `train.json` | 3,037 | 1,588 | Pages only. They pad the search corpus as distractors. |
+| `dev.json` | 421 | 218 | Pages, and the questions and answers we replay and score. |
+| Overlap | | 0 pages in both | |
+| Pooled corpus | | 1,806 | What search runs over |
+
+Several conversations share one page, so the record counts are larger than the page counts. No model
+is trained. The embedding model and reranker are used as released, and the answering model is an API
+call. The only thing that is "fitted" is our choice of settings.
+
+Rules:
+
+1. **Index-time enrichment reads page text only.** Anything built before the questions arrive
+   (cell tables, summaries, entities, hypothetical questions) must never read `dialogue_break`,
+   `turn_program` or `exe_ans_list` from a dev conversation. Enriching dev pages from their own text
+   is fine, because it is the same as indexing them.
+2. **Train annotations may be used for few-shot examples and prompt tuning.** Train and dev share no
+   pages, so this does not leak into the dev scores. Check the page overlap again if the data version
+   changes.
+3. **Tune and report on different questions.** Choosing the best setting on a sample and then
+   reporting on a set that contains it makes the final number slightly optimistic. So:
+   - Exploration runs (`--n 100`, `--seed 7`) are tuning runs. Prefer train conversations for tuning
+     where the code allows it.
+   - The final comparison (`final_base`, `final_best`) is reported only on dev conversations that no
+     tuning run used. With the fixed seed, that is the 321 dev conversations left after the 100-conversation
+     tuning sample. State the count in the report.
+   - Do not change a setting after seeing the final numbers. If you do, the final set is no longer held out.
+4. **Unanswerable questions** are built from dev conversations by swapping in a missing year. They
+   test abstention only, and carry no answers from the pages.
+
+> `run_twin.py --split tune|heldout|all` picks the fixed 100-conversation tuning sample or the 321 held-out
+> ones (`twin/runinfo.py`, seed fixed). A unit test checks they are disjoint. Every run is stamped with
+> `run_id`, `config_id`, `prompt_hash`, `git_sha`, `sample_id` and `split` (in `results.csv`, the run file and
+> the MLflow trace tags). A saved `--tag` is not overwritten unless `--overwrite` is passed.
+
 ## 3. Hypotheses
 
 Each hypothesis names the score that should move and the score that must not get worse.
@@ -94,12 +134,12 @@ Run in this order. Each stage starts from the best setup so far (the build plan'
 | 5 | `calc`: best query form with `--answer program` | paid | H3 |
 | 6 | `search`: best so far with the Stage 1 winner for F3 to F5 | paid | H4 to H6 end to end |
 | 7 | `bigger`: best so far with F6 | paid | H7 |
-| 8 | `final_base`, `final_best` at `--n 421` | paid | Frozen numbers |
+| 8 | `final_base`, `final_best` on the held-out dev conversations (section 2a) | paid | Frozen numbers |
 
 Stage 2 comes first among paid runs, and all later stages compare against it with
 [compare_runs.py](../implementations/convfinqa_twin/compare_runs.py).
 
-Expected paid runs: 7 at `--n 100`, then 2 at `--n 421`. Repeat runs reuse cached model replies,
+Expected paid runs: 7 at `--n 100`, then 2 on the held-out dev set (321 conversations, see section 2a). Repeat runs reuse cached model replies,
 so re-running a tag costs nothing.
 
 ### Budget
@@ -108,7 +148,7 @@ Estimate before spending, then record the real figure.
 
 1. Run Stage 2 only. Read `cost_per_correct_turn_usd` and the total in the summary.
 2. Multiply by the number of planned runs (about 7, since calculator and rewrite add extra calls).
-3. Scale the two final runs by 421/100.
+3. Scale the two final runs by 321/100 (the held-out set).
 4. Compare with the budget left on the team key (`choose_models(show=True)` prints it, see
    [models-and-spend.md](models-and-spend.md)).
 
@@ -150,8 +190,8 @@ For each run, look at three things in order:
    search. If the reverse, from reading or arithmetic.
 
 Sample size caveat: at `--n 100` there are about 350 turns in about 100 conversations. Intervals will
-be wide (several points). Treat differences smaller than the interval as unproven and settle them at
-`--n 421`.
+be wide (several points). Treat differences smaller than the interval as unproven and settle them on the
+held-out set.
 
 Record each decision in the table below as it is made.
 
@@ -177,8 +217,8 @@ Record each decision in the table below as it is made.
   produces new calls before trusting a "free" rerun.
 - **Dense and hybrid need a model download and embedding** (12,884 chunks, 5 to 15 minutes on CPU).
   A dry-run with `--method hybrid` failed earlier and has not been investigated.
-- **One seed.** Results come from one sample of 100 conversations. The final 421-conversation run is
-  the check.
+- **One seed.** Results come from one sample of 100 conversations. The final run on the held-out
+  conversations is the check.
 - **Leftover files.** `outputs/run_a.json`, `run_b.json` and `results.csv` are stale dry-run outputs
   and should be removed before real runs so `results.csv` is not misread.
 
