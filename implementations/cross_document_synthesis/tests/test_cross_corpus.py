@@ -87,3 +87,24 @@ def test_paired_answers_uses_stored_scores_for_exported_reports():
 def test_fintrac_questions_load_by_id():
     questions = cc.fintrac_questions()
     assert questions["fintrac::x-01"]["category"] == "cross-doc"
+
+
+def test_item_recall_rows_score_list_answers():
+    questions = {
+        "a": {"category": "aggregation", "items": ["LEGION", "Dolus"]},
+        "b": {"category": "scenario", "items": ["cannabis"]},
+        "c": {"category": "single-doc"},
+    }
+    reports = {
+        "dense": {
+            "records": [
+                {"question_id": "a", "answer": "#LEGION only", "abstained": False},
+                {"question_id": "b", "answer": "cannabis alert", "abstained": True},
+                {"question_id": "c", "answer": "x", "abstained": False},
+            ]
+        }
+    }
+    rows = {r["category"]: r for r in cc.item_recall_rows(reports, questions)}
+    assert rows["aggregation"]["item_recall"] == 0.5 and rows["aggregation"]["complete"] == 0.0
+    assert rows["scenario"]["item_recall"] == 0.0  # abstained
+    assert "single-doc" not in rows

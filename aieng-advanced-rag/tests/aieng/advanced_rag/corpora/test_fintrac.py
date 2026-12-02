@@ -231,3 +231,58 @@ def test_anchor_across_a_sentence_split_returns_both_passages():
         "fintrac::d::001",
     ]
     assert fintrac.resolve_anchor("absent", passages) == []
+
+
+def test_item_recall_ignores_case_punctuation_and_hashtags():
+    items = ["LEGION", "high-risk exchange", "Hong Kong"]
+    assert fintrac.item_recall("#ProjectLEGION; high risk exchanges", items) == 2 / 3
+    assert fintrac.item_recall("anything", []) == 1.0
+    assert fintrac.item_recall("", items) == 0.0
+
+
+def _audit_file(tmp_path, rows):
+    path = tmp_path / "audit.json"
+    path.write_text(json.dumps({"version": "t", "questions": rows}))
+    return path
+
+
+def _row(qid, check, answers, anchor, items=None):
+    row = {
+        "id": qid,
+        "split": "test",
+        "category": "single-doc",
+        "type": "lookup",
+        "question": "?",
+        "answers": answers,
+        "documents": ["operation/demo"],
+        "evidence": [{"document": "operation/demo", "anchor": anchor}],
+        "answer_check": check,
+    }
+    if items:
+        row["items"] = items
+    return row
+
+
+def test_audit_accepts_supported_answers(tmp_path):
+    rows = [
+        _row("s", "span", ["Example Credit Union"], "Project Pomme is led"),
+        _row(
+            "i", "items", ["#orchard and fraud"], "keyword", items=["orchard", "fraud"]
+        ),
+        _row(
+            "t", "title", ["the demo alert"], "Phantom apples", items=["invented fraud"]
+        ),
+        _row("d", "derived", ["no"], "Phantom apples"),
+    ]
+    assert fintrac.audit_answers(_audit_file(tmp_path, rows), _snapshot()) == []
+
+
+def test_audit_reports_unsupported_answers(tmp_path):
+    rows = [
+        _row("s", "span", ["Another Bank"], "Project Pomme is led"),
+        _row("i", "items", ["x"], "keyword", items=["orchard", "plums"]),
+        _row("t", "title", ["x"], "Phantom apples", items=["sanctions"]),
+    ]
+    problems = fintrac.audit_answers(_audit_file(tmp_path, rows), _snapshot())
+    assert [p.split(":")[0] for p in problems] == ["s", "i", "t"]
+    assert "'plums'" in problems[1]
