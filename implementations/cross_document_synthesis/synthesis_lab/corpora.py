@@ -95,8 +95,54 @@ def load_corpus(name: str, cache: Path, *, ruling: Path | None = None) -> Corpus
                 "redistribution": approval.redistribution,
             },
         )
+    if name in FINTRAC_SPLITS:
+        return load_fintrac(name)
     raise ValueError(
         f"corpus unavailable: {name}; the article text is outside ODC-BY, so pass --article-ruling with a rights record"
+    )
+
+
+#: Corpus names for the FINTRAC question splits; "fintrac" selects both splits.
+FINTRAC_SPLITS = {"fintrac": None, "fintrac-train": "train", "fintrac-test": "test"}
+FINTRAC_DIR = Path(__file__).resolve().parents[1] / "fintrac"
+
+
+def load_fintrac(name: str, *, snapshot: Path | None = None, allow_drift: bool = False) -> Corpus:
+    """Load the cached FINTRAC snapshot and resolve the committed questions.
+
+    The snapshot holds article text and stays in the local corpus cache; build it
+    with ``build_fintrac_corpus.py``. Null questions are excluded here because
+    supporting-passage recall is undefined for them; load them directly with
+    ``fintrac.load_questions`` for abstention studies.
+    """
+    from aieng.advanced_rag.corpora import fintrac  # noqa: PLC0415
+
+    path = snapshot or fintrac.snapshot_path()
+    manifest_path = FINTRAC_DIR / "manifest.json"
+    if not path.exists():
+        raise ValueError(
+            f"FINTRAC snapshot missing at {path}; run implementations/cross_document_synthesis/build_fintrac_corpus.py"
+        )
+    if not manifest_path.exists():
+        raise ValueError("fintrac/manifest.json is missing; pin a snapshot with build_fintrac_corpus.py --pin")
+    snap = fintrac.read_snapshot(path)
+    manifest = json.loads(manifest_path.read_text())
+    fintrac.check_against_manifest(snap, manifest, allow_drift=allow_drift)
+    questions_path = FINTRAC_DIR / "questions.json"
+    split = FINTRAC_SPLITS[name]
+    records = fintrac.load_questions(questions_path, snap.passages, split=split, include_null=False)
+    pinned = "".join(f"{d['slug']}:{d['text_sha256']};" for d in manifest["documents"])
+    return Corpus(
+        name,
+        tuple(snap.passages),
+        tuple(Question(q.question_id, q.question, q.answers, q.supporting_ids, q.category) for q in records),
+        {
+            "revision": f"{manifest['parser_version']}@{manifest['fetched_at']}",
+            "questions_sha256": fintrac.questions_sha256(questions_path),
+            "corpus_sha256": hashlib.sha256(pinned.encode()).hexdigest(),
+            "split": split or "all",
+            "licence": fintrac.FINTRAC_LICENCE.name,
+        },
     )
 
 

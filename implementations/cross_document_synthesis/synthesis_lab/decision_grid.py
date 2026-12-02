@@ -10,6 +10,10 @@ CORPUS_STRUCTURES = {
     "musique": "Wikipedia passages",
     "nq": "Wikipedia passages",
     "multihop-rag": "Full publisher articles",
+    # Measured cells only; FINTRAC adds no pending rows to the committed grid.
+    "fintrac": "FINTRAC publication sections",
+    "fintrac-train": "FINTRAC publication sections",
+    "fintrac-test": "FINTRAC publication sections",
 }
 
 

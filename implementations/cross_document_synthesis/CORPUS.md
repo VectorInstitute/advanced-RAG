@@ -13,6 +13,7 @@ live in the shared package's `corpora/` directory.
 | MuSiQue | Main, multi-hop Wikipedia questions | Pinned files and hop graphs |
 | NaturalQuestions | Single-hop control | Pinned files, aliases, and support mappings |
 | MultiHop-RAG | Secondary, answerable query types | Authorization-checked article parser for three answerable query types |
+| FINTRAC | Domain corpus, single- and cross-document | Live pages extracted to the local cache, pinned by text digest |
 
 Source licence labels describe the underlying records. Raw files, article bodies, vectors, and graph indexes are not committed.
 
@@ -136,3 +137,27 @@ needed to interpret and distribute article-derived outputs.
 
 Source attribution: MultiHop-RAG, Tang and Yang, COLM 2024,
 https://huggingface.co/datasets/yixuantt/MultiHopRAG, ODC Attribution License.
+
+## FINTRAC strategic intelligence
+
+The shared `corpora/fintrac.py` loader reads the JSON index behind
+https://fintrac-canafe.canada.ca/intel/sintel-eng (27 publications), extracts
+each page's `<main>` content, and splits it into passages of at most 1,500
+characters at `<h2>` section and line boundaries. Passage IDs are
+`fintrac::<slug>::<nnn>` in page order, for example
+`fintrac::operation/rf::002`. Footnotes, footnote markers, the PDF download box,
+screen-reader-only text, page details and the "Contact FINTRAC" section are
+dropped; callout boxes (`aside.well`) are kept.
+
+The pages are live and have no immutable revision URL. `fintrac/manifest.json`
+pins the parser version and a SHA-256 over each publication's extracted
+passages. A snapshot that differs is refused unless drift is explicitly allowed,
+and every question's evidence anchor must still resolve. See
+[fintrac/README.md](fintrac/README.md) for the build, splits and run commands.
+
+The content is Crown copyright under the Government of Canada terms and
+conditions: non-commercial reproduction with attribution and a source link is
+permitted; commercial redistribution requires written permission. The snapshot
+stays in the local corpus cache, and the loader is not registered in
+`corpora.SOURCES`. Credit: Financial Transactions and Reports Analysis Centre of
+Canada, strategic intelligence publications.

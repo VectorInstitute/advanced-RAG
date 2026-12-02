@@ -1,0 +1,1957 @@
+{
+ "version": "fintrac-questions-v1",
+ "note": "Answers and evidence anchors refer to the FINTRAC strategic intelligence pages pinned in manifest.json. Anchors are short locator phrases resolved to passage IDs at load time; no article text is stored here.",
+ "questions": [
+  {
+   "id": "fintrac::sport-01",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which bank leads Project Protect, the public-private partnership on human trafficking supported by FINTRAC?",
+   "answers": [
+    "Bank of Montreal",
+    "BMO"
+   ],
+   "documents": [
+    "bulletins/sport"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/sport",
+     "anchor": "led by the Bank of Montreal and supported by Canadian law enforcement agencies and FINTRAC"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::sport-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "According to FINTRAC's 2026 special bulletin on major international sporting and entertainment events, does event-related human trafficking mainly involve new outside criminal actors or existing domestic victims and networks?",
+   "answers": [
+    "existing domestic victims and networks",
+    "domestic victims and networks already operating within host jurisdictions"
+   ],
+   "documents": [
+    "bulletins/sport"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/sport",
+     "anchor": "much of the exploitation involves domestic victims and networks already operating within host jurisdictions"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::sport-03",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What is the reference number of FINTRAC's special bulletin on human trafficking risks associated with major international sporting and entertainment events?",
+   "answers": [
+    "FINTRAC-2026-SB003"
+   ],
+   "documents": [
+    "bulletins/sport"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/sport",
+     "anchor": "Reference number: FINTRAC-2026-SB003"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::csad-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which two crime groups does FINTRAC name as involved in extortion directed at Canada's South Asian diaspora?",
+   "answers": [
+    "Bishnoi Gang and Bambiha Gang",
+    "the Bishnoi Gang and the Bambiha Gang"
+   ],
+   "documents": [
+    "bulletins/csad-dsac"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/csad-dsac",
+     "anchor": "including the Bishnoi Gang and Bambiha Gang"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::csad-02",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "On what date did the Government of Canada designate the Bishnoi Gang as a listed terrorist entity?",
+   "answers": [
+    "September 29, 2025",
+    "29 September 2025"
+   ],
+   "documents": [
+    "bulletins/csad-dsac"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/csad-dsac",
+     "anchor": "designated by the Government of Canada as a listed terrorist entity on September 29, 2025"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::csad-03",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "In which four provinces does FINTRAC's extortion bulletin say diaspora-targeted extortion is concentrated?",
+   "answers": [
+    "British Columbia, Alberta, Manitoba, and Ontario",
+    "British Columbia, Alberta, Manitoba and Ontario"
+   ],
+   "documents": [
+    "bulletins/csad-dsac"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/csad-dsac",
+     "anchor": "particularly in British Columbia, Alberta, Manitoba, and Ontario"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::csad-04",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "After whom is the Bambiha Gang named?",
+   "answers": [
+    "Davinder Bambiha"
+   ],
+   "documents": [
+    "bulletins/csad-dsac"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/csad-dsac",
+     "anchor": "named after deceased leader Davinder Bambiha"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::rlml-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What is the name of Russia's home-grown alternative to SWIFT described in FINTRAC's Russia-linked money laundering bulletin?",
+   "answers": [
+    "SPFS",
+    "System for Transfer of Financial Messages"
+   ],
+   "documents": [
+    "bulletins/rlml"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/rlml",
+     "anchor": "better known as SPFS"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::rlml-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "According to Russia's central bank in September 2022, how many members did SPFS have in total?",
+   "answers": [
+    "440"
+   ],
+   "documents": [
+    "bulletins/rlml"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/rlml",
+     "anchor": "taking the total number of members to 440"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::rlml-03",
+   "split": "test",
+   "category": "single-doc",
+   "type": "temporal",
+   "question": "FINTRAC's May 2023 bulletin on Russia-linked money laundering replaced an earlier bulletin on Russia-linked sanctions evasion. When was the earlier bulletin published?",
+   "answers": [
+    "March 2022"
+   ],
+   "documents": [
+    "bulletins/rlml"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/rlml",
+     "anchor": "related to sanctions evasion published in March 2022"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::rlml-04",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "How many Russian banks does FINTRAC say were removed from SWIFT?",
+   "answers": [
+    "Eight",
+    "8"
+   ],
+   "documents": [
+    "bulletins/rlml"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/rlml",
+     "anchor": "Russian banks have subsequently been removed from the system"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::tfa-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which region does FINTRAC's Terrorist Financing Assessment: 2018 identify as presenting the greatest terrorist financing risk to Canada?",
+   "answers": [
+    "the Middle East",
+    "Middle East"
+   ],
+   "documents": [
+    "assess/tfa-2018"
+   ],
+   "evidence": [
+    {
+     "document": "assess/tfa-2018",
+     "anchor": "presents the greatest terrorist financing risk to Canada"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::tfa-02",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What is the first of the two criteria a jurisdiction can meet to be included in FINTRAC's 2018 Terrorist Financing Assessment?",
+   "answers": [
+    "exposure to terrorism and terrorist activity"
+   ],
+   "documents": [
+    "assess/tfa-2018"
+   ],
+   "evidence": [
+    {
+     "document": "assess/tfa-2018",
+     "anchor": "exposure to terrorism and terrorist activity"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::imve-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which two IMVE-related organizations were the first to be included on Canada's Criminal Code list of terrorist entities?",
+   "answers": [
+    "Blood and Honour and Combat 18",
+    "Blood and Honour and its armed branch, Combat 18"
+   ],
+   "documents": [
+    "bulletins/imve"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/imve",
+     "anchor": "Blood and Honour and its armed branch, Combat 18"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::imve-02",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which four IMVE organizations did the Government of Canada add to the terrorist entity list in February 2021?",
+   "answers": [
+    "Proud Boys, Atomwaffen Division, The Base and Russian Imperial Movement"
+   ],
+   "documents": [
+    "bulletins/imve"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/imve",
+     "anchor": "Proud Boys, Atomwaffen Division, The Base and Russian Imperial Movement"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::imve-03",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which 2020 attack led, for the first time in Canada, to terrorism charges against an individual associated with an IMVE ideology?",
+   "answers": [
+    "the Toronto spa attack",
+    "Toronto spa attack"
+   ],
+   "documents": [
+    "bulletins/imve"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/imve",
+     "anchor": "the Toronto spa attack in 2020"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::imve-04",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Into how many categories has the Canadian Security Intelligence Service divided IMVE violence in Canada?",
+   "answers": [
+    "four",
+    "4"
+   ],
+   "documents": [
+    "bulletins/imve"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/imve",
+     "anchor": "into four categories"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::covid-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "By what percentage did large cash transaction reporting from dealers in precious metals and stones increase in March 2020, compared with the prior 12-month average?",
+   "answers": [
+    "86%",
+    "86 percent"
+   ],
+   "documents": [
+    "operation/covid"
+   ],
+   "evidence": [
+    {
+     "document": "operation/covid",
+     "anchor": "there was an increase (86%) associated with reporting from dealers in precious metals and stones"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::covid-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which two report types does FINTRAC say decreased significantly beginning in March 2020 because of COVID-19?",
+   "answers": [
+    "casino disbursement reports and large cash transaction reports",
+    "CDR and LCTR"
+   ],
+   "documents": [
+    "operation/covid"
+   ],
+   "evidence": [
+    {
+     "document": "operation/covid",
+     "anchor": "the volume of casino disbursement reports (CDR) and large cash transaction reports (LCTR) has significantly decreased"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::dpms-01",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "At what single-transaction value do dealers in precious metals and stones become designated reporting entities under the Act?",
+   "answers": [
+    "$10,000 or more",
+    "$10,000"
+   ],
+   "documents": [
+    "operation/dpms"
+   ],
+   "evidence": [
+    {
+     "document": "operation/dpms",
+     "anchor": "the value of a single transaction is $10,000 or more"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::dpms-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "How many areas does FINTRAC say dealers in precious metals and stones should be aware of when assessing their money laundering and terrorist financing risk?",
+   "answers": [
+    "five",
+    "5"
+   ],
+   "documents": [
+    "operation/dpms"
+   ],
+   "evidence": [
+    {
+     "document": "operation/dpms",
+     "anchor": "There are five areas that DPMS should be aware of"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::real-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Approximately how many brokers and sales representatives does FINTRAC's 2016 operational brief say make up the Canadian real estate industry?",
+   "answers": [
+    "approximately 100,000",
+    "100,000"
+   ],
+   "documents": [
+    "operation/real"
+   ],
+   "evidence": [
+    {
+     "document": "operation/real",
+     "anchor": "approximately 100,000 brokers and sales representatives"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::real-02",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "How many suspicious transaction reports did real estate brokers, agents or developers submit to FINTRAC nationally from 2003 to 2013?",
+   "answers": [
+    "127"
+   ],
+   "documents": [
+    "operation/real"
+   ],
+   "evidence": [
+    {
+     "document": "operation/real",
+     "anchor": "127 suspicious transaction reports nationally by real estate brokers, agents or developers"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::real-03",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Over 2003 to 2013, how many real-estate-related suspicious transaction reports came from other types of reporting entities such as banks and securities dealers?",
+   "answers": [
+    "152"
+   ],
+   "documents": [
+    "operation/real"
+   ],
+   "evidence": [
+    {
+     "document": "operation/real",
+     "anchor": "and 152 by other types of reporting entities"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::bank-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Besides Metro Vancouver and the Greater Toronto Area, which region does FINTRAC's underground banking advisory mention, to a lesser extent, for unregistered money services businesses?",
+   "answers": [
+    "the Calgary-Edmonton Corridor",
+    "Calgary-Edmonton Corridor"
+   ],
+   "documents": [
+    "advisories-avis/bank"
+   ],
+   "evidence": [
+    {
+     "document": "advisories-avis/bank",
+     "anchor": "the Calgary-Edmonton Corridor"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::bank-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Is operating an unregistered money services business an offence under the PCMLTFA?",
+   "answers": [
+    "yes",
+    "it is a violation and an offence"
+   ],
+   "documents": [
+    "advisories-avis/bank"
+   ],
+   "evidence": [
+    {
+     "document": "advisories-avis/bank",
+     "anchor": "Operating an unregistered money services business is a violation and an offence under the PCMLTFA"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::bank-03",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "In which other languages can a PDF version of the underground banking advisory be requested?",
+   "answers": [
+    "Farsi, or traditional or simplified Chinese",
+    "Farsi and Chinese"
+   ],
+   "documents": [
+    "advisories-avis/bank"
+   ],
+   "evidence": [
+    {
+     "document": "advisories-avis/bank",
+     "anchor": "in Farsi, or in traditional or simplified Chinese"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::wild-01",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which bank leads Project Anton, the public-private partnership on illegal wildlife trade?",
+   "answers": [
+    "Scotiabank"
+   ],
+   "documents": [
+    "operation/oai-wildlife"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-wildlife",
+     "anchor": "led by Scotiabank and supported by FINTRAC"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::wild-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "After whom is Project Anton named?",
+   "answers": [
+    "Anton Mzimba"
+   ],
+   "documents": [
+    "operation/oai-wildlife"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-wildlife",
+     "anchor": "The project is named after Anton Mzimba"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::wild-03",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Under which Canadian act are CITES obligations implemented?",
+   "answers": [
+    "WAPPRIITA",
+    "Wild Animal and Plant Protection and Regulation of International and Interprovincial Trade Act"
+   ],
+   "documents": [
+    "operation/oai-wildlife"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-wildlife",
+     "anchor": "In Canada, CITES obligations are implemented under the Wild Animal and Plant Protection"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::wild-04",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "For what are Canadian bears poached, according to FINTRAC's wildlife trade alert?",
+   "answers": [
+    "their bile and parts such as claws and paws",
+    "bile"
+   ],
+   "documents": [
+    "operation/oai-wildlife"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-wildlife",
+     "anchor": "Canadian bears are poached for their bile"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::taf-01",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "How many terrorist entities were listed under the Criminal Code according to FINTRAC's December 2022 operational alert on terrorist activity financing?",
+   "answers": [
+    "77"
+   ],
+   "documents": [
+    "operation/taf"
+   ],
+   "evidence": [
+    {
+     "document": "operation/taf",
+     "anchor": "77 terrorist entities are listed under the Criminal Code"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::taf-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What period of disclosures did FINTRAC analyze for its 2022 operational alert on terrorist activity financing?",
+   "answers": [
+    "January 2019 to October 2022"
+   ],
+   "documents": [
+    "operation/taf"
+   ],
+   "evidence": [
+    {
+     "document": "operation/taf",
+     "anchor": "FINTRAC analyzed a sample of disclosures from January 2019 to October 2022"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::taf-03",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Into what three main themes did the transactions in FINTRAC's terrorist activity financing disclosures fall?",
+   "answers": [
+    "domestic terrorism, financing international terrorist groups, and Canadian extremist travellers"
+   ],
+   "documents": [
+    "operation/taf"
+   ],
+   "evidence": [
+    {
+     "document": "operation/taf",
+     "anchor": "domestic terrorism, financing international terrorist groups, and Canadian extremist travellers"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::cann-01",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which bank leads Project Legion, the public-private partnership on illicit cannabis?",
+   "answers": [
+    "Toronto-Dominion Bank",
+    "TD"
+   ],
+   "documents": [
+    "operation/cannabis"
+   ],
+   "evidence": [
+    {
+     "document": "operation/cannabis",
+     "anchor": "led by Toronto-Dominion Bank (TD)"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::cann-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "On what date did the Cannabis Act come into force?",
+   "answers": [
+    "October 17, 2018",
+    "17 October 2018"
+   ],
+   "documents": [
+    "operation/cannabis"
+   ],
+   "evidence": [
+    {
+     "document": "operation/cannabis",
+     "anchor": "came into force on October 17, 2018"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::cann-03",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Approximately how many suspicious transaction reports did FINTRAC analyze for its operational alert on illicit cannabis?",
+   "answers": [
+    "approximately 5,000",
+    "5,000"
+   ],
+   "documents": [
+    "operation/cannabis"
+   ],
+   "evidence": [
+    {
+     "document": "operation/cannabis",
+     "anchor": "FINTRAC analyzed a sample of approximately 5,000 STRs"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::cann-04",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "According to the Canadian Cannabis Survey 2021 as cited by FINTRAC, what percentage of respondents obtained cannabis from illegal or unlicensed sources?",
+   "answers": [
+    "37%",
+    "37 percent"
+   ],
+   "documents": [
+    "operation/cannabis"
+   ],
+   "evidence": [
+    {
+     "document": "operation/cannabis",
+     "anchor": "37% of survey respondents obtained their cannabis from illegal/unlicensed sources"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::hts21-01",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which is reported to be more prevalent: human trafficking for sexual exploitation or for forced labour?",
+   "answers": [
+    "sexual exploitation",
+    "human trafficking for sexual exploitation"
+   ],
+   "documents": [
+    "operation/oai-hts-2021"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-hts-2021",
+     "anchor": "Human trafficking for sexual exploitation is reported to be more prevalent than forced labour"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::hts21-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What is the reference number of FINTRAC's 2021 updated indicators on laundering proceeds from human trafficking for sexual exploitation?",
+   "answers": [
+    "FINTRAC-2021-OA001"
+   ],
+   "documents": [
+    "operation/oai-hts-2021"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-hts-2021",
+     "anchor": "Reference: FINTRAC-2021-OA001"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::cse-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which two organizations co-lead Project Shadow?",
+   "answers": [
+    "Scotiabank and the Canadian Centre for Child Protection"
+   ],
+   "documents": [
+    "operation/exploitation"
+   ],
+   "evidence": [
+    {
+     "document": "operation/exploitation",
+     "anchor": "co-led by Scotiabank and the Canadian Centre for Child Protection"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::cse-02",
+   "split": "test",
+   "category": "single-doc",
+   "type": "temporal",
+   "question": "FINTRAC's November 2025 operational alert on online child sexual exploitation replaced an earlier alert. When was the earlier alert published?",
+   "answers": [
+    "December 2020"
+   ],
+   "documents": [
+    "operation/exploitation"
+   ],
+   "evidence": [
+    {
+     "document": "operation/exploitation",
+     "anchor": "online child sexual exploitation published in December 2020"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::cse-03",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which section of the Criminal Code does FINTRAC cite as allowing charges against Canadian citizens for offences committed outside Canada?",
+   "answers": [
+    "Section 7(4.1)",
+    "7(4.1)"
+   ],
+   "documents": [
+    "operation/exploitation"
+   ],
+   "evidence": [
+    {
+     "document": "operation/exploitation",
+     "anchor": "Section 7(4.1) of the Criminal Code of Canada"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::cas-01",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "With which law enforcement unit was FINTRAC's 2019 alert on a casino-related underground banking scheme issued in partnership?",
+   "answers": [
+    "Combined Forces Special Enforcement Unit - British Columbia",
+    "CFSEU-BC",
+    "CFSEU"
+   ],
+   "documents": [
+    "operation/casino"
+   ],
+   "evidence": [
+    {
+     "document": "operation/casino",
+     "anchor": "Issued in partnership with the Combined Forces Special Enforcement Unit"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::cas-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What was Project ATHENA's initial focus when it began as a British Columbia probe?",
+   "answers": [
+    "the use of bank drafts at casinos in Lower Mainland, British Columbia",
+    "bank drafts at casinos"
+   ],
+   "documents": [
+    "operation/casino"
+   ],
+   "evidence": [
+    {
+     "document": "operation/casino",
+     "anchor": "probe into the use of bank drafts at casinos in Lower Mainland, British Columbia"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::cas-03",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which well-known forms of informal value transfer systems does FINTRAC name in its casino-related underground banking alert?",
+   "answers": [
+    "hawala, hundi, and fei ch'ien",
+    "hawala, hundi and fei ch'ien"
+   ],
+   "documents": [
+    "operation/casino"
+   ],
+   "evidence": [
+    {
+     "document": "operation/casino",
+     "anchor": "hawala, hundi, and fei ch'ien"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::rf-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "With which organization was FINTRAC's operational alert on laundering the proceeds of romance fraud issued in partnership?",
+   "answers": [
+    "Canadian Anti-Fraud Centre",
+    "CAFC"
+   ],
+   "documents": [
+    "operation/rf"
+   ],
+   "evidence": [
+    {
+     "document": "operation/rf",
+     "anchor": "Issued in partnership with the Canadian Anti-Fraud Centre"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::rf-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What is the reference number of FINTRAC's operational alert on romance fraud?",
+   "answers": [
+    "FINTRAC-2019-OA001"
+   ],
+   "documents": [
+    "operation/rf"
+   ],
+   "evidence": [
+    {
+     "document": "operation/rf",
+     "anchor": "Reference number: FINTRAC-2019-OA001"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::pml-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What term does FINTRAC ask reporting entities to include in a suspicious transaction report about professional money laundering?",
+   "answers": [
+    "#pml"
+   ],
+   "documents": [
+    "operation/oai-ml"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-ml",
+     "anchor": "include the term #pml"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::pml-02",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "In what increments are trade payments made in FINTRAC's indicators of trade-based professional money laundering?",
+   "answers": [
+    "approximately US$50,000",
+    "US$50,000"
+   ],
+   "documents": [
+    "operation/oai-ml"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-ml",
+     "anchor": "in increments of approximately US$50,000"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::pml-03",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What is the name of the scheme in which a Colombian or Mexican importer buys U.S. dollars from complicit brokers, paying in pesos?",
+   "answers": [
+    "the Black Market Peso Exchange",
+    "Black Market Peso Exchange"
+   ],
+   "documents": [
+    "operation/oai-ml"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-ml",
+     "anchor": "A Colombian or Mexican importer buys those dollars from complicit brokers"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::dprk-01",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What term should reporting entities include in Field G1 of a suspicious transaction report related to North Korea?",
+   "answers": [
+    "*DPRK",
+    "DPRK"
+   ],
+   "documents": [
+    "operation/oai-dprk"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-dprk",
+     "anchor": "of the suspicious transaction report: *DPRK"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::dprk-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "On what date did the Financial Action Task Force reiterate its concern about North Korea's illicit financing risks, as cited in FINTRAC's 2017 alert?",
+   "answers": [
+    "November 3, 2017",
+    "3 November 2017"
+   ],
+   "documents": [
+    "operation/oai-dprk"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-dprk",
+     "anchor": "On November 3, 2017, the Financial Action Task Force (FATF) reiterated"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::hts16-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Does FINTRAC's 2016 operational alert on human trafficking cover trafficking for forced labour?",
+   "answers": [
+    "no",
+    "no, only sexual exploitation"
+   ],
+   "documents": [
+    "operation/oai-hts"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-hts",
+     "anchor": "specifically for sexual exploitation, and not forced labour"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::hts16-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Between which two years did rates of police-reported human trafficking incidents in Canada nearly double?",
+   "answers": [
+    "2013 and 2014",
+    "between 2013 and 2014"
+   ],
+   "documents": [
+    "operation/oai-hts"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-hts",
+     "anchor": "rates nearly doubling between 2013 and 2014"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::opi-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which bank leads Project Guardian, the public-private partnership on illicit synthetic opioids?",
+   "answers": [
+    "Canadian Imperial Bank of Commerce",
+    "CIBC"
+   ],
+   "documents": [
+    "operation/iso-osi"
+   ],
+   "evidence": [
+    {
+     "document": "operation/iso-osi",
+     "anchor": "led by the Canadian Imperial Bank of Commerce (CIBC)"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::opi-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "About how many tactical financial intelligence disclosures has FINTRAC produced in support of Project Guardian?",
+   "answers": [
+    "almost 1000",
+    "almost 1,000",
+    "1000"
+   ],
+   "documents": [
+    "operation/iso-osi"
+   ],
+   "evidence": [
+    {
+     "document": "operation/iso-osi",
+     "anchor": "FINTRAC has produced almost 1000 tactical financial intelligence disclosures"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::opi-03",
+   "split": "test",
+   "category": "single-doc",
+   "type": "temporal",
+   "question": "FINTRAC's operational alert on illicit synthetic opioids replaced an earlier operational alert. In what year was the earlier one published?",
+   "answers": [
+    "2018"
+   ],
+   "documents": [
+    "operation/iso-osi"
+   ],
+   "evidence": [
+    {
+     "document": "operation/iso-osi",
+     "anchor": "This publication replaces the 2018 Operational Alert"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::opi-04",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "According to the public health officials quoted by FINTRAC, about how many lives a year is fentanyl trafficking claiming in North America?",
+   "answers": [
+    "around 80,000",
+    "80,000"
+   ],
+   "documents": [
+    "operation/iso-osi"
+   ],
+   "evidence": [
+    {
+     "document": "operation/iso-osi",
+     "anchor": "claiming around 80,000 lives a year"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::atm-01",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which three areas does FINTRAC identify as hotspots for suspicious transactions at virtual currency ATMs?",
+   "answers": [
+    "the Greater Toronto Area, the Greater Montreal Area, and Metro Vancouver",
+    "Greater Toronto Area, Greater Montréal Area and Metro Vancouver"
+   ],
+   "documents": [
+    "advisories-avis/atm-ga"
+   ],
+   "evidence": [
+    {
+     "document": "advisories-avis/atm-ga",
+     "anchor": "the Greater Toronto Area, the Greater Montréal Area, and Metro Vancouver"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::atm-02",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Are operators of virtual currency ATMs considered money services businesses under the Act?",
+   "answers": [
+    "yes"
+   ],
+   "documents": [
+    "advisories-avis/atm-ga"
+   ],
+   "evidence": [
+    {
+     "document": "advisories-avis/atm-ga",
+     "anchor": "are considered money services businesses under the Act"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::ub23-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which jurisdiction does FINTRAC's 2023 underground banking indicators alert call a key geographic risk as a transition point for China-based transactions?",
+   "answers": [
+    "Hong Kong"
+   ],
+   "documents": [
+    "operation/ml-rec"
+   ],
+   "evidence": [
+    {
+     "document": "operation/ml-rec",
+     "anchor": "Hong Kong provides a key geographic risk as a transition point"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::ub23-02",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What is the reference number of FINTRAC's July 2023 updated indicators on laundering the proceeds of crime through underground banking schemes?",
+   "answers": [
+    "FINTRAC-2023-OA002"
+   ],
+   "documents": [
+    "operation/ml-rec"
+   ],
+   "evidence": [
+    {
+     "document": "operation/ml-rec",
+     "anchor": "Reference number: FINTRAC-2023-OA002"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::tax-01",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "With which agency did FINTRAC issue its operational alert on laundering the proceeds of tax evasion in real estate?",
+   "answers": [
+    "Canada Revenue Agency",
+    "CRA"
+   ],
+   "documents": [
+    "operation/tax-fiscale"
+   ],
+   "evidence": [
+    {
+     "document": "operation/tax-fiscale",
+     "anchor": "Issued in partnership with the Canada Revenue Agency"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::tax-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Since what date has tax evasion been a designated offence under the Income Tax Act and Excise Tax Act?",
+   "answers": [
+    "July 12, 2010",
+    "12 July 2010"
+   ],
+   "documents": [
+    "operation/tax-fiscale"
+   ],
+   "evidence": [
+    {
+     "document": "operation/tax-fiscale",
+     "anchor": "As of July 12, 2010, tax evasion is a designated offence"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::legal-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "How many law societies regulate the legal profession in Canada?",
+   "answers": [
+    "14",
+    "fourteen"
+   ],
+   "documents": [
+    "bulletins/legal-juridique"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/legal-juridique",
+     "anchor": "a member of one of the 14 law societies"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::legal-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What is the national association of Canada's law societies?",
+   "answers": [
+    "the Federation of Law Societies of Canada",
+    "Federation of Law Societies of Canada"
+   ],
+   "documents": [
+    "bulletins/legal-juridique"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/legal-juridique",
+     "anchor": "The Federation of Law Societies of Canada, which is the national association"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::sanc-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "As of what date must reporting entities report transactions suspected to be related to sanctions evasion to FINTRAC?",
+   "answers": [
+    "August 19, 2024",
+    "19 August 2024"
+   ],
+   "documents": [
+    "bulletins/sanctions"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/sanctions",
+     "anchor": "As of August 19, 2024, in addition to longstanding obligations"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::sanc-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which government announcement committed to introducing legislative measures to combat sanctions evasion?",
+   "answers": [
+    "Canada's 2023 Fall Economic Statement",
+    "the 2023 Fall Economic Statement"
+   ],
+   "documents": [
+    "bulletins/sanctions"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/sanctions",
+     "anchor": "2023 Fall Economic Statement announced"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::sanc-03",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Under which Part of the Proceeds of Crime (Money Laundering) and Terrorist Financing Act may the Minister of Finance issue directives requiring countermeasures?",
+   "answers": [
+    "Part 1.1"
+   ],
+   "documents": [
+    "bulletins/sanctions"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/sanctions",
+     "anchor": "Under Part 1.1 of the Proceeds of Crime"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::prolif-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What does FINTRAC call items that have both military and civilian purposes, which proliferators increasingly seek?",
+   "answers": [
+    "dual-use items",
+    "dual-use"
+   ],
+   "documents": [
+    "bulletins/proliferation"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/proliferation",
+     "anchor": "objects that have both military and civilian purposes"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::prolif-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Which Canadian program regulates controlled goods within Canada through the Controlled Goods Regulations?",
+   "answers": [
+    "the Controlled Goods Program",
+    "Controlled Goods Program"
+   ],
+   "documents": [
+    "bulletins/proliferation"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/proliferation",
+     "anchor": "Controlled Goods Program regulates goods within Canada"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::gamb-01",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "When did the legalization of single event sports betting come into force in Canada?",
+   "answers": [
+    "August 27, 2021",
+    "27 August 2021"
+   ],
+   "documents": [
+    "bulletins/gambling-jeu"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/gambling-jeu",
+     "anchor": "came into force August 27, 2021"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::gamb-02",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "In March 2023, to what level did Canada's Updated Assessment of Inherent Risks raise the money laundering threat from unlicensed gambling?",
+   "answers": [
+    "very high"
+   ],
+   "documents": [
+    "bulletins/gambling-jeu"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/gambling-jeu",
+     "anchor": "from high to very high"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::gamb-03",
+   "split": "train",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "Over what years did FINTRAC analyze suspicious transaction reports related to online gambling for its 2024 special bulletin?",
+   "answers": [
+    "2016 to 2023",
+    "between 2016 and 2023"
+   ],
+   "documents": [
+    "bulletins/gambling-jeu"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/gambling-jeu",
+     "anchor": "online gambling between 2016 and 2023"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::gamb-04",
+   "split": "test",
+   "category": "single-doc",
+   "type": "lookup",
+   "question": "What is the name of the project that targets laundering of crime proceeds through online gambling sites?",
+   "answers": [
+    "Project Dolus"
+   ],
+   "documents": [
+    "bulletins/gambling-jeu"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/gambling-jeu",
+     "anchor": "Project Dolus targets the laundering"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-01",
+   "split": "test",
+   "category": "cross-doc",
+   "type": "bridge",
+   "question": "FINTRAC's 2021 updated indicators on human trafficking for sexual exploitation updated an earlier operational alert. What was the earlier alert's reference number?",
+   "answers": [
+    "FINTRAC-2016-OA003"
+   ],
+   "documents": [
+    "operation/oai-hts",
+    "operation/oai-hts-2021"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-hts-2021",
+     "anchor": "updates FINTRAC's 2016 Operational Alert"
+    },
+    {
+     "document": "operation/oai-hts",
+     "anchor": "FINTRAC-2016-OA003"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-02",
+   "split": "test",
+   "category": "cross-doc",
+   "type": "bridge",
+   "question": "FINTRAC's 2023 updated indicators on underground banking update a Project Athena operational alert. In what month and year was that earlier alert issued?",
+   "answers": [
+    "December 2019"
+   ],
+   "documents": [
+    "operation/casino",
+    "operation/ml-rec"
+   ],
+   "evidence": [
+    {
+     "document": "operation/ml-rec",
+     "anchor": "2019 Project Athena Operational Alert"
+    },
+    {
+     "document": "operation/casino",
+     "anchor": "December 2019"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-03",
+   "split": "test",
+   "category": "cross-doc",
+   "type": "comparison",
+   "question": "Which bank leads the public-private partnership on illicit cannabis, and which leads the one on illicit synthetic opioids?",
+   "answers": [
+    "TD and CIBC",
+    "Toronto-Dominion Bank and Canadian Imperial Bank of Commerce"
+   ],
+   "documents": [
+    "operation/cannabis",
+    "operation/iso-osi"
+   ],
+   "evidence": [
+    {
+     "document": "operation/cannabis",
+     "anchor": "led by Toronto-Dominion Bank (TD)"
+    },
+    {
+     "document": "operation/iso-osi",
+     "anchor": "led by the Canadian Imperial Bank of Commerce (CIBC)"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-04",
+   "split": "train",
+   "category": "cross-doc",
+   "type": "comparison",
+   "question": "Which public-private partnership was launched first: Project Protect or Project Guardian?",
+   "answers": [
+    "Project Protect"
+   ],
+   "documents": [
+    "operation/iso-osi",
+    "operation/oai-hts-2021"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-hts-2021",
+     "anchor": "First launched in 2016"
+    },
+    {
+     "document": "operation/iso-osi",
+     "anchor": "Launched in 2018, Project Guardian"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-05",
+   "split": "train",
+   "category": "cross-doc",
+   "type": "aggregation",
+   "question": "Scotiabank leads or co-leads which two FINTRAC-supported public-private partnerships?",
+   "answers": [
+    "Project Anton and Project Shadow"
+   ],
+   "documents": [
+    "operation/exploitation",
+    "operation/oai-wildlife"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-wildlife",
+     "anchor": "led by Scotiabank and supported by FINTRAC"
+    },
+    {
+     "document": "operation/exploitation",
+     "anchor": "co-led by Scotiabank and the Canadian Centre for Child Protection"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-06",
+   "split": "train",
+   "category": "cross-doc",
+   "type": "temporal",
+   "question": "Which was issued earlier: FINTRAC's 2022 operational alert on illicit cannabis or its 2022 operational alert on terrorist activity financing?",
+   "answers": [
+    "the operational alert on illicit cannabis",
+    "illicit cannabis"
+   ],
+   "documents": [
+    "operation/cannabis",
+    "operation/taf"
+   ],
+   "evidence": [
+    {
+     "document": "operation/cannabis",
+     "anchor": "FINTRAC-2022-OA002 September 2022"
+    },
+    {
+     "document": "operation/taf",
+     "anchor": "FINTRAC-2022-OA001 December 2022"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-07",
+   "split": "train",
+   "category": "cross-doc",
+   "type": "comparison",
+   "question": "Which two metropolitan areas appear both among the underground banking advisory's locations of unregistered money services businesses and among the virtual currency ATM advisory's hotspots?",
+   "answers": [
+    "Metro Vancouver and the Greater Toronto Area",
+    "the Greater Toronto Area and Metro Vancouver"
+   ],
+   "documents": [
+    "advisories-avis/atm-ga",
+    "advisories-avis/bank"
+   ],
+   "evidence": [
+    {
+     "document": "advisories-avis/bank",
+     "anchor": "unregistered money services businesses in Metro Vancouver, the Greater Toronto Area"
+    },
+    {
+     "document": "advisories-avis/atm-ga",
+     "anchor": "the Greater Toronto Area, the Greater Montréal Area, and Metro Vancouver"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-08",
+   "split": "test",
+   "category": "cross-doc",
+   "type": "comparison",
+   "question": "Besides the romance fraud operational alert, which FINTRAC special bulletin drew on the Canadian Anti-Fraud Centre's analysis?",
+   "answers": [
+    "COVID-19: Trends in Money Laundering and Fraud",
+    "the COVID-19 special bulletin"
+   ],
+   "documents": [
+    "operation/covid",
+    "operation/rf"
+   ],
+   "evidence": [
+    {
+     "document": "operation/rf",
+     "anchor": "Issued in partnership with the Canadian Anti-Fraud Centre"
+    },
+    {
+     "document": "operation/covid",
+     "anchor": "the Canadian Anti-Fraud Centre's (CAFC) analysis of fraud reporting"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-09",
+   "split": "train",
+   "category": "cross-doc",
+   "type": "comparison",
+   "question": "Which partner co-issued FINTRAC's romance fraud alert, and which co-issued its alert on tax evasion in real estate?",
+   "answers": [
+    "the Canadian Anti-Fraud Centre and the Canada Revenue Agency",
+    "CAFC and CRA"
+   ],
+   "documents": [
+    "operation/rf",
+    "operation/tax-fiscale"
+   ],
+   "evidence": [
+    {
+     "document": "operation/rf",
+     "anchor": "Issued in partnership with the Canadian Anti-Fraud Centre"
+    },
+    {
+     "document": "operation/tax-fiscale",
+     "anchor": "Issued in partnership with the Canada Revenue Agency"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-10",
+   "split": "train",
+   "category": "cross-doc",
+   "type": "temporal",
+   "question": "Which is older: FINTRAC's operational alert on North Korea's use of the international financial system, or its alert on professional money laundering through trade and money services businesses?",
+   "answers": [
+    "the North Korea alert",
+    "the DPRK alert"
+   ],
+   "documents": [
+    "operation/oai-dprk",
+    "operation/oai-ml"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-dprk",
+     "anchor": "FINTRAC-2017-OA001 December 12, 2017"
+    },
+    {
+     "document": "operation/oai-ml",
+     "anchor": "July 18, 2018"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-11",
+   "split": "train",
+   "category": "cross-doc",
+   "type": "comparison",
+   "question": "What keyword does FINTRAC ask for in suspicious transaction reports related to North Korea, and what keyword for professional money laundering?",
+   "answers": [
+    "*DPRK and #pml",
+    "DPRK and pml"
+   ],
+   "documents": [
+    "operation/oai-dprk",
+    "operation/oai-ml"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-dprk",
+     "anchor": "of the suspicious transaction report: *DPRK"
+    },
+    {
+     "document": "operation/oai-ml",
+     "anchor": "include the term #pml"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-12",
+   "split": "train",
+   "category": "cross-doc",
+   "type": "temporal",
+   "question": "FINTRAC's June 2024 sanctions evasion bulletin describes a new reporting obligation that began on August 19, 2024. Was the special bulletin on the legal profession's role in money laundering and sanctions evasion published before or after that date?",
+   "answers": [
+    "after",
+    "after, in October 2024"
+   ],
+   "documents": [
+    "bulletins/legal-juridique",
+    "bulletins/sanctions"
+   ],
+   "evidence": [
+    {
+     "document": "bulletins/sanctions",
+     "anchor": "As of August 19, 2024, in addition to longstanding obligations"
+    },
+    {
+     "document": "bulletins/legal-juridique",
+     "anchor": "FINTRAC-2024-SB003 October 2024"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-13",
+   "split": "test",
+   "category": "cross-doc",
+   "type": "bridge",
+   "question": "FINTRAC's 2022 terrorist activity financing alert says the newest listed terrorist entities since 2019 have included IMVE-related groups. Which two IMVE groups were the first to be listed?",
+   "answers": [
+    "Blood and Honour and Combat 18"
+   ],
+   "documents": [
+    "bulletins/imve",
+    "operation/taf"
+   ],
+   "evidence": [
+    {
+     "document": "operation/taf",
+     "anchor": "The newest listed terrorist entities since 2019 have included IMVE-related groups"
+    },
+    {
+     "document": "bulletins/imve",
+     "anchor": "Blood and Honour and its armed branch, Combat 18"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-14",
+   "split": "test",
+   "category": "cross-doc",
+   "type": "bridge",
+   "question": "Project Protect originally targeted human trafficking for sexual exploitation. According to FINTRAC's 2026 bulletin, what form of trafficking has it since expanded to include?",
+   "answers": [
+    "labour trafficking",
+    "forced labour"
+   ],
+   "documents": [
+    "bulletins/sport",
+    "operation/oai-hts-2021"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-hts-2021",
+     "anchor": "Project Protect targets human trafficking for sexual exploitation"
+    },
+    {
+     "document": "bulletins/sport",
+     "anchor": "has since evolved to include labour trafficking"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-15",
+   "split": "train",
+   "category": "cross-doc",
+   "type": "temporal",
+   "question": "In which years did FINTRAC publish its two operational alerts on laundering proceeds of human trafficking for sexual exploitation?",
+   "answers": [
+    "2016 and 2021"
+   ],
+   "documents": [
+    "operation/oai-hts",
+    "operation/oai-hts-2021"
+   ],
+   "evidence": [
+    {
+     "document": "operation/oai-hts",
+     "anchor": "FINTRAC-2016-OA003"
+    },
+    {
+     "document": "operation/oai-hts-2021",
+     "anchor": "Reference: FINTRAC-2021-OA001"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::x-16",
+   "split": "train",
+   "category": "cross-doc",
+   "type": "temporal",
+   "question": "Which came into force first: the Cannabis Act or the legalization of single event sports betting in Canada?",
+   "answers": [
+    "the Cannabis Act",
+    "Cannabis Act"
+   ],
+   "documents": [
+    "bulletins/gambling-jeu",
+    "operation/cannabis"
+   ],
+   "evidence": [
+    {
+     "document": "operation/cannabis",
+     "anchor": "came into force on October 17, 2018"
+    },
+    {
+     "document": "bulletins/gambling-jeu",
+     "anchor": "came into force August 27, 2021"
+    }
+   ]
+  },
+  {
+   "id": "fintrac::null-01",
+   "split": "train",
+   "category": "null",
+   "type": "null",
+   "question": "What is the reference number of FINTRAC's operational alert on laundering the proceeds of illegal firearms trafficking?",
+   "answers": [],
+   "documents": [],
+   "evidence": []
+  },
+  {
+   "id": "fintrac::null-02",
+   "split": "test",
+   "category": "null",
+   "type": "null",
+   "question": "How many suspicious transaction reports did real estate agents submit to FINTRAC in 2020?",
+   "answers": [],
+   "documents": [],
+   "evidence": []
+  },
+  {
+   "id": "fintrac::null-03",
+   "split": "train",
+   "category": "null",
+   "type": "null",
+   "question": "Which bank leads the public-private partnership on ransomware proceeds supported by FINTRAC?",
+   "answers": [],
+   "documents": [],
+   "evidence": []
+  },
+  {
+   "id": "fintrac::null-04",
+   "split": "test",
+   "category": "null",
+   "type": "null",
+   "question": "What administrative monetary penalty did FINTRAC impose on unregistered money services businesses in Metro Vancouver in 2022?",
+   "answers": [],
+   "documents": [],
+   "evidence": []
+  },
+  {
+   "id": "fintrac::null-05",
+   "split": "train",
+   "category": "null",
+   "type": "null",
+   "question": "How many virtual currency ATMs were operating in Canada when FINTRAC published its advisory on them?",
+   "answers": [],
+   "documents": [],
+   "evidence": []
+  },
+  {
+   "id": "fintrac::null-06",
+   "split": "train",
+   "category": "null",
+   "type": "null",
+   "question": "What is the reference number of FINTRAC's special bulletin on trade-based money laundering through auto exports?",
+   "answers": [],
+   "documents": [],
+   "evidence": []
+  }
+ ]
+}
