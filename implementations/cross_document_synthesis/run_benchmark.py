@@ -271,7 +271,7 @@ def main() -> None:
     """Require explicit live execution; saved reports can be inspected offline."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true")
-    parser.add_argument("--corpus", choices=("musique", "nq", "multihop-rag"), default="musique")
+    parser.add_argument("--corpus", choices=("musique", "nq", "multihop-rag", "enterprise-rag-subset"), default="musique")
     parser.add_argument(
         "--method", choices=("dense", "decomposition", "ircot", "corrective", "graded-single-pass"), default="dense"
     )

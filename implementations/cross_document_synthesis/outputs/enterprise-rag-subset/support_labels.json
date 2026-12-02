@@ -1,0 +1,270 @@
+{
+  "provenance": {
+    "revision": "enterprise-rag-bench-subset seed42 (chunk_chars=1200;overlap_chars=200;labels=fact-overlap-v1)",
+    "source": "https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench",
+    "licence": "MIT",
+    "corpus_sha256": "b06e631bec7717b2be7ff110bbd3989646cb06f8ca98eedf9d1cdf23dcba9a60",
+    "questions_sha256": "43fb2e784a4b105c25cfc20b952af80fab284baeec04da16edae1fe2c0c55d00",
+    "documents": 100,
+    "chunking": {
+      "chunk_chars": 1200,
+      "overlap_chars": 200
+    }
+  },
+  "method": "per answer fact, the gold-document chunk with most content-word overlap; every gold document keeps at least its best chunk",
+  "questions": {
+    "erb::qst_0012": {
+      "gold_docs": [
+        "dsid_59cb294da8964683bb165a3bb615df71"
+      ],
+      "gold_doc_chunks": 6,
+      "supports": {
+        "erb::dsid_59cb294da8964683bb165a3bb615df71::0000": 0.5,
+        "erb::dsid_59cb294da8964683bb165a3bb615df71::0003": 0.625,
+        "erb::dsid_59cb294da8964683bb165a3bb615df71::0004": 0.8
+      },
+      "fact_count": 4
+    },
+    "erb::qst_0020": {
+      "gold_docs": [
+        "dsid_1c53affffb4f477ca476bec3138b60eb"
+      ],
+      "gold_doc_chunks": 4,
+      "supports": {
+        "erb::dsid_1c53affffb4f477ca476bec3138b60eb::0003": 1.0
+      },
+      "fact_count": 3
+    },
+    "erb::qst_0025": {
+      "gold_docs": [
+        "dsid_9c8cb10d65324c03a8ededbd98c1b058"
+      ],
+      "gold_doc_chunks": 9,
+      "supports": {
+        "erb::dsid_9c8cb10d65324c03a8ededbd98c1b058::0000": 0.667,
+        "erb::dsid_9c8cb10d65324c03a8ededbd98c1b058::0002": 0.667
+      },
+      "fact_count": 2
+    },
+    "erb::qst_0080": {
+      "gold_docs": [
+        "dsid_ad3961a5bbd846d09d101bfa951ab739"
+      ],
+      "gold_doc_chunks": 7,
+      "supports": {
+        "erb::dsid_ad3961a5bbd846d09d101bfa951ab739::0000": 0.462,
+        "erb::dsid_ad3961a5bbd846d09d101bfa951ab739::0002": 0.818,
+        "erb::dsid_ad3961a5bbd846d09d101bfa951ab739::0004": 0.455
+      },
+      "fact_count": 6
+    },
+    "erb::qst_0128": {
+      "gold_docs": [
+        "dsid_319db001cae246bbbb16f441b64d9b82"
+      ],
+      "gold_doc_chunks": 6,
+      "supports": {
+        "erb::dsid_319db001cae246bbbb16f441b64d9b82::0003": 0.9
+      },
+      "fact_count": 3
+    },
+    "erb::qst_0162": {
+      "gold_docs": [
+        "dsid_a3fdfc45905f46f3988ad13f55ecce93"
+      ],
+      "gold_doc_chunks": 5,
+      "supports": {
+        "erb::dsid_a3fdfc45905f46f3988ad13f55ecce93::0001": 0.5,
+        "erb::dsid_a3fdfc45905f46f3988ad13f55ecce93::0002": 1.0
+      },
+      "fact_count": 5
+    },
+    "erb::qst_0187": {
+      "gold_docs": [
+        "dsid_a27715e7309c494d812c75cf03bcf916"
+      ],
+      "gold_doc_chunks": 6,
+      "supports": {
+        "erb::dsid_a27715e7309c494d812c75cf03bcf916::0002": 0.75
+      },
+      "fact_count": 3
+    },
+    "erb::qst_0232": {
+      "gold_docs": [
+        "dsid_b253f5cc715f4d47bdd578edd6f2f19e"
+      ],
+      "gold_doc_chunks": 5,
+      "supports": {
+        "erb::dsid_b253f5cc715f4d47bdd578edd6f2f19e::0000": 0.75
+      },
+      "fact_count": 3
+    },
+    "erb::qst_0253": {
+      "gold_docs": [
+        "dsid_1a4563b5332f41a499464ea69f92c9b0"
+      ],
+      "gold_doc_chunks": 5,
+      "supports": {
+        "erb::dsid_1a4563b5332f41a499464ea69f92c9b0::0000": 0.5
+      },
+      "fact_count": 2
+    },
+    "erb::qst_0278": {
+      "gold_docs": [
+        "dsid_e5298124a9fd4bee8242a18bdb3829e0"
+      ],
+      "gold_doc_chunks": 6,
+      "supports": {
+        "erb::dsid_e5298124a9fd4bee8242a18bdb3829e0::0000": 0.462,
+        "erb::dsid_e5298124a9fd4bee8242a18bdb3829e0::0001": 0.7,
+        "erb::dsid_e5298124a9fd4bee8242a18bdb3829e0::0002": 0.5
+      },
+      "fact_count": 4
+    },
+    "erb::qst_0282": {
+      "gold_docs": [
+        "dsid_9adc7c1c81f54e0a88d0e0bee59a6588"
+      ],
+      "gold_doc_chunks": 7,
+      "supports": {
+        "erb::dsid_9adc7c1c81f54e0a88d0e0bee59a6588::0001": 0.5,
+        "erb::dsid_9adc7c1c81f54e0a88d0e0bee59a6588::0002": 0.444,
+        "erb::dsid_9adc7c1c81f54e0a88d0e0bee59a6588::0005": 0.778
+      },
+      "fact_count": 4
+    },
+    "erb::qst_0316": {
+      "gold_docs": [
+        "dsid_36bdca5b925c4550b5eca1990f2d798b"
+      ],
+      "gold_doc_chunks": 7,
+      "supports": {
+        "erb::dsid_36bdca5b925c4550b5eca1990f2d798b::0000": 0.833,
+        "erb::dsid_36bdca5b925c4550b5eca1990f2d798b::0002": 0.857,
+        "erb::dsid_36bdca5b925c4550b5eca1990f2d798b::0005": 1.0
+      },
+      "fact_count": 3
+    },
+    "erb::qst_0320": {
+      "gold_docs": [
+        "dsid_e052daca29064eb5ba2b1b0f046fbb84"
+      ],
+      "gold_doc_chunks": 7,
+      "supports": {
+        "erb::dsid_e052daca29064eb5ba2b1b0f046fbb84::0001": 0.889,
+        "erb::dsid_e052daca29064eb5ba2b1b0f046fbb84::0006": 0.9
+      },
+      "fact_count": 3
+    },
+    "erb::qst_0350": {
+      "gold_docs": [
+        "dsid_f3e6edec6f4947a5bd5aa7fd557d7d2b",
+        "dsid_939eea1a52f84393b0f87492b9aba8c2",
+        "dsid_95c7aa5238f94570a8e0a8684736b666"
+      ],
+      "gold_doc_chunks": 24,
+      "supports": {
+        "erb::dsid_939eea1a52f84393b0f87492b9aba8c2::0000": 0.714,
+        "erb::dsid_939eea1a52f84393b0f87492b9aba8c2::0001": 0.75,
+        "erb::dsid_95c7aa5238f94570a8e0a8684736b666::0003": 0.147,
+        "erb::dsid_f3e6edec6f4947a5bd5aa7fd557d7d2b::0002": 0.727,
+        "erb::dsid_f3e6edec6f4947a5bd5aa7fd557d7d2b::0004": 0.438
+      },
+      "fact_count": 9
+    },
+    "erb::qst_0381": {
+      "gold_docs": [
+        "dsid_d844cc30147b49c69ea5275b4993b571",
+        "dsid_865449ae95b044768f33773263bfeaad"
+      ],
+      "gold_doc_chunks": 24,
+      "supports": {
+        "erb::dsid_865449ae95b044768f33773263bfeaad::0007": 0.889,
+        "erb::dsid_865449ae95b044768f33773263bfeaad::0009": 0.467,
+        "erb::dsid_d844cc30147b49c69ea5275b4993b571::0001": 0.25,
+        "erb::dsid_d844cc30147b49c69ea5275b4993b571::0002": 0.6,
+        "erb::dsid_d844cc30147b49c69ea5275b4993b571::0004": 0.692,
+        "erb::dsid_d844cc30147b49c69ea5275b4993b571::0007": 0.286
+      },
+      "fact_count": 10
+    },
+    "erb::qst_0387": {
+      "gold_docs": [
+        "dsid_f70e8011de994a9d956fca708445fb5e"
+      ],
+      "gold_doc_chunks": 5,
+      "supports": {
+        "erb::dsid_f70e8011de994a9d956fca708445fb5e::0000": 0.261,
+        "erb::dsid_f70e8011de994a9d956fca708445fb5e::0001": 0.8,
+        "erb::dsid_f70e8011de994a9d956fca708445fb5e::0002": 0.25,
+        "erb::dsid_f70e8011de994a9d956fca708445fb5e::0003": 0.615
+      },
+      "fact_count": 8
+    },
+    "erb::qst_0411": {
+      "gold_docs": [
+        "dsid_5f3a672da4974781a5577b0f3d4993e9",
+        "dsid_8ffbd9fe82df457ca67d4fbc9ff1090c"
+      ],
+      "gold_doc_chunks": 13,
+      "supports": {
+        "erb::dsid_5f3a672da4974781a5577b0f3d4993e9::0000": 0.455,
+        "erb::dsid_5f3a672da4974781a5577b0f3d4993e9::0002": 0.125,
+        "erb::dsid_8ffbd9fe82df457ca67d4fbc9ff1090c::0003": 0.857
+      },
+      "fact_count": 5
+    },
+    "erb::qst_0413": {
+      "gold_docs": [
+        "dsid_6df52fdb96ae4edcb76464738bca3340"
+      ],
+      "gold_doc_chunks": 5,
+      "supports": {
+        "erb::dsid_6df52fdb96ae4edcb76464738bca3340::0000": 0.5,
+        "erb::dsid_6df52fdb96ae4edcb76464738bca3340::0001": 0.231,
+        "erb::dsid_6df52fdb96ae4edcb76464738bca3340::0002": 0.667
+      },
+      "fact_count": 8
+    },
+    "erb::qst_0450": {
+      "gold_docs": [
+        "dsid_c875ada2f9164277aa9500daa4753c68",
+        "dsid_3fa62946c32f47a489cf4aa2c4fc578b",
+        "dsid_51bac931bc704d7cb04438c33a2938da",
+        "dsid_85045318e1fd484b8a6ad5d724dd6e7c",
+        "dsid_5013219e53bb483cb9244fc16828d88c",
+        "dsid_7203cedfce0f4a149573d79592022d9f",
+        "dsid_3c9fe2220c204f13b878bd7d3a168f91",
+        "dsid_c637bbc9afd344e6aebde62826284a06"
+      ],
+      "gold_doc_chunks": 58,
+      "supports": {
+        "erb::dsid_3c9fe2220c204f13b878bd7d3a168f91::0010": 0.227,
+        "erb::dsid_3fa62946c32f47a489cf4aa2c4fc578b::0000": 0.417,
+        "erb::dsid_5013219e53bb483cb9244fc16828d88c::0001": 0.182,
+        "erb::dsid_51bac931bc704d7cb04438c33a2938da::0000": 0.364,
+        "erb::dsid_7203cedfce0f4a149573d79592022d9f::0000": 0.227,
+        "erb::dsid_85045318e1fd484b8a6ad5d724dd6e7c::0000": 0.227,
+        "erb::dsid_c637bbc9afd344e6aebde62826284a06::0001": 0.227,
+        "erb::dsid_c875ada2f9164277aa9500daa4753c68::0000": 0.227
+      },
+      "fact_count": 1
+    },
+    "erb::qst_0468": {
+      "gold_docs": [
+        "dsid_3e0b3c67d6d647c185afb1c7633ac292"
+      ],
+      "gold_doc_chunks": 1,
+      "supports": {
+        "erb::dsid_3e0b3c67d6d647c185afb1c7633ac292::0000": 0.8
+      },
+      "fact_count": 1
+    }
+  },
+  "unanswerable": [
+    "erb::qst_0484",
+    "erb::qst_0489",
+    "erb::qst_0492",
+    "erb::qst_0500"
+  ]
+}
