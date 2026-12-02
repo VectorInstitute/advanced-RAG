@@ -47,6 +47,13 @@ Run everything from that folder with `uv run --with 'mlflow>=3.18,<3.19' --with 
   page and may correct the reply. 0.7835 vs 0.8006 for `abstain_retry6`; paired CI [-0.6, +4.7] points in favour of no
   verification, McNemar 8 vs 2 (p = 0.11), about 4x the cost per run uncached. Haiku re-checking itself changes correct
   answers as often as it fixes wrong ones. Rejected; not run on held-out.
+- `--escalate claude-sonnet-5-5` (run escalate_sonnet, tune): a free router (abstain after the 6-page retry, or an
+  operand that is not a number on the pages or in earlier answers) re-answers the turn with Sonnet 5.5 ($2 / $10 per 1M,
+  20x Haiku), 6 pages, Haiku's draft shown as possibly wrong, Sonnet's reply replaces Haiku's. Flagged 4.3% of turns
+  (15); Sonnet got 4 of those 15 right. 0.8034 vs 0.8006 (one turn, CI [-0.9, 0.0] points, McNemar 0 vs 1), $0.75 vs
+  $0.05. Tie, so the cheaper setup stays. The free signals fire on the turns that are hardest for any model (the page
+  is missing or the question is unanswerable); they do not see confident wrong answers, which are most errors
+  (recall 0.19 offline). Not run on held-out. A router that reaches confident errors needs a model signal.
 - Retrieval-only runs in MLflow (`search:...`) have no answer-side metrics by design; `run_retrieval.py` now also logs
   hit@1/3/5 and nDCG@5.
 
@@ -60,7 +67,7 @@ Run everything from that folder with `uv run --with 'mlflow>=3.18,<3.19' --with 
 ## Knobs
 `--query raw|history|recent|focus|rewrite`, `--memory none|pages`, `--method bm25|dense|hybrid`, `--rerank`,
 `--chunks plain|table_aware`, `--pages N`, `--answer direct|program`, `--abstain-retry N`,
-`--carry operands|expr` (show earlier turns' computed expression too), `--verify` (rejected second pass).
+`--carry operands|expr` (show earlier turns' computed expression too), `--verify` (rejected second pass), `--escalate MODEL` (rejected: free router too narrow).
 
 ## Where results live
 - `outputs/results.csv` and `outputs/run_<tag>.json`: the full local record (source of truth).
