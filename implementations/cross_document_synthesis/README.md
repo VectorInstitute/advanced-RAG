@@ -143,6 +143,7 @@ Live execution is explicitly gated.
 | [03 · IRCoT](03_ircot.ipynb) | Evidence-dependent queries, enforced tool order, and retrieval budgets |
 | [04 · GraphRAG head-to-head](04_graphrag_head_to_head.ipynb) | Traversable toy graph, full-split HippoRAG results, index coverage, and build/query cost |
 | [05 · Decision grid](05_decision_grid.ipynb) | Corpus complexity, paired uncertainty, quality, failures, and cost |
+| [06 · Cross-corpus comparison](06_cross_corpus_comparison.ipynb) | Dense, decomposition and IRCoT across MuSiQue, NQ, MultiHop-RAG news and FINTRAC |
 | [99 · Starter agent](99_starter_agent.ipynb) | Editable retrieval policy, fresh question state, and a metered ADK experiment |
 
 Default execution needs Python 3.12+, NumPy, `qdrant-client==1.19.1`, a Jupyter kernel,
@@ -169,6 +170,9 @@ allocation, not on a login node.
 [CORPUS.md](CORPUS.md) records source revisions, digests, attribution, and rights.
 
 ## Run an experiment
+
+[RUN_COMMANDS.md](RUN_COMMANDS.md) lists every runner command, including the
+MultiHop-RAG ruling and FINTRAC snapshot steps.
 
 Inside compute, from the repository root with the bootcamp environment:
 
