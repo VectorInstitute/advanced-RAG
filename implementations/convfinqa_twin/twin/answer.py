@@ -76,6 +76,21 @@ ANSWER_SYSTEM = {
     "direct": _RULES + "- Return JSON only: {\"answer\": <the final number>, \"abstain\": false}.",
 }
 
+# Second pass (--verify): same rules, plus one block that tells the model to check its own draft against the page.
+VERIFY_SYSTEM = (
+    ANSWER_SYSTEM["program"]
+    + "\n\nVerification:\n"
+    "- You are given your draft reply. For each operand, find its row label and the column for its year on the page "
+    "and confirm the value printed there.\n"
+    "- If every operand is right, return the draft JSON unchanged.\n"
+    "- If an operand is wrong, correct it and the expression, and return the corrected JSON.\n"
+    "- Do not change the operation unless a corrected operand requires it."
+)
+
+
+def verify_prompt(base_prompt: str, draft: str) -> str:
+    return f"{base_prompt}\n\nDRAFT REPLY:\n{draft}"
+
 
 def rewrite_prompt(history: list[tuple[str, str]], question: str) -> str:
     convo = "\n".join(f"Q: {q}\nA: {a}" for q, a in history) or "(none)"

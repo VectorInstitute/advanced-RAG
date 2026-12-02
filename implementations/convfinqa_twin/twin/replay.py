@@ -17,7 +17,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
-from .answer import ANSWER_SYSTEM, REWRITE_SYSTEM, answer_prompt, is_correct, parse_reply_value, rewrite_prompt
+from .answer import ANSWER_SYSTEM, REWRITE_SYSTEM, VERIFY_SYSTEM, answer_prompt, verify_prompt, is_correct, parse_reply_value, rewrite_prompt
 from .contracts import ProgramReply, parse_reply
 from .context import PageMemory, build_query
 from .data import ABSTAIN, Conversation, Page
@@ -35,6 +35,7 @@ class TwinConfig:
     scope: str = "company"  # company | global
     pages_in_prompt: int = 3
     carry: str = "operands"  # operands | expr (also show each earlier turn's computed expression)
+    verify: bool = False  # program mode: a second call re-checks each operand against the page
     abstain_retry_pages: int = 0  # >0: when the model abstains, ask once more with this many pages (0 = off)
     search: SearchConfig = None  # type: ignore[assignment]
 
@@ -101,14 +102,21 @@ def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searc
                     step.update(output={"pages": found}, metadata={"gold_page": conv.page_id, "gold_page_rank": rank})
             # 3. answer
             context = [pages[p].full_text() for p in found[: cfg.pages_in_prompt]]
-            reply = llm(ANSWER_SYSTEM[cfg.answer], answer_prompt(context, history, turn.question, used, exprs), name="answer")
+            base = answer_prompt(context, history, turn.question, used, exprs)
+            reply = llm(ANSWER_SYSTEM[cfg.answer], base, name="answer")
             pred, operands = parse_reply_value(reply, cfg.answer)
             if pred == ABSTAIN and cfg.abstain_retry_pages > cfg.pages_in_prompt:
                 wider = [pages[p].full_text() for p in found[: cfg.abstain_retry_pages]]
-                retry = llm(ANSWER_SYSTEM[cfg.answer], answer_prompt(wider, history, turn.question, used, exprs), name="answer_retry")
+                base = answer_prompt(wider, history, turn.question, used, exprs)
+                retry = llm(ANSWER_SYSTEM[cfg.answer], base, name="answer_retry")
                 pred2, operands2 = parse_reply_value(retry, cfg.answer)
                 if pred2 != ABSTAIN:
                     reply, pred, operands = retry, pred2, operands2
+            if cfg.verify and cfg.answer == "program" and pred != ABSTAIN and operands:
+                checked = llm(VERIFY_SYSTEM, verify_prompt(base, reply), name="verify")
+                pred3, operands3 = parse_reply_value(checked, cfg.answer)
+                if pred3 != ABSTAIN:
+                    reply, pred, operands = checked, pred3, operands3
             # 4. score
             record = TurnRecord(
                 conv.conv_id, t, turn.question, query, conv.page_id, rank, 0 < rank <= cfg.pages_in_prompt, pred, turn.gold,
