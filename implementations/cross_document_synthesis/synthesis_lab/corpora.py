@@ -77,6 +77,10 @@ def load_corpus(name: str, cache: Path, *, ruling: Path | None = None) -> Corpus
                 "corpus_sha256": NQ_CORPUS.sha256,
             },
         )
+    if name == "enterprise-rag-subset":
+        from .enterprise import load_enterprise_subset  # noqa: PLC0415
+
+        return load_enterprise_subset().corpus
     if name == "multihop-rag" and ruling is not None:
         from aieng.advanced_rag.corpora.multihop_articles import load_articles, read_approval  # noqa: PLC0415
         from aieng.advanced_rag.corpora.multihop_rag import MULTIHOP_QUERIES  # noqa: PLC0415
