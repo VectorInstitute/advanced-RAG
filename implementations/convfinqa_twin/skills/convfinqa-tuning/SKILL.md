@@ -57,6 +57,11 @@ Run everything from that folder with `uv run --with 'mlflow>=3.18,<3.19' --with 
 - Retrieval-only runs in MLflow (`search:...`) have no answer-side metrics by design; `run_retrieval.py` now also logs
   hit@1/3/5 and nDCG@5.
 
+- `--page-rule first` (run page_rule_first, tune): prompt rule to pick the filing year by the question, else the first
+  listed page, and keep one answer's numbers on one page. turn_accuracy 0.7949 vs 0.8006 (paired -0.6 points, CI
+  [-1.8, +3.2] reading A-B, McNemar 7 vs 5, p=0.77), cost $0.244 vs $0.051. wrong_page fell to 3 turns but others
+  rose. A tie, so rejected (costlier, no gain). The flag stays for reference.
+
 ## Why turns fail (70 wrong tune turns of `abstain_retry6`, `twin/diagnose.py`)
 
 Computed from the replies and the gold page, not from the model's own story (Haiku's self-diagnoses were noisy).
