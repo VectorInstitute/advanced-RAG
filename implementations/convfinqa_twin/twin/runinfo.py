@@ -95,3 +95,41 @@ def turns_frame(conversations):
          "question": turn.question, "gold": str(turn.gold)}
         for c in conversations for t, turn in enumerate(c.turns)
     ])
+
+
+# Flags that define a pipeline; a run's "changes" are the ones that differ from the best known setup.
+BEST = dict(query="history", memory="pages", answer="program", method="hybrid", rerank=False, chunks="table_aware",
+            scope="company", pages=3, abstain_retry=6, carry="operands", verify=False, page_rule="", escalate=None)
+
+
+def commit_subject(repo: Path | None = None) -> str:
+    try:
+        return subprocess.run(["git", "log", "-1", "--format=%s"], cwd=repo or Path(__file__).parent, capture_output=True,
+                              text=True, check=True).stdout.strip()
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
+def change_details(settings: dict, note: str, results_csv: Path) -> dict:
+    """What is different about this run, in words: stored on the MLflow run and on every trace.
+
+    changes_vs_best : flags that differ from BEST, e.g. "page_rule=first"  ("none" = the best setup itself)
+    changes_vs_prev : flags that differ from the previous saved run in results.csv
+    commit_subject  : the code change this run was started from
+    note            : the human's one-line reason (--note)
+    """
+    def diff(base: dict) -> str:
+        out = [f"{k}={settings.get(k)}" for k in base if str(settings.get(k)) != str(base[k]) and k in settings]
+        return ", ".join(out) or "none"
+
+    prev = "none"
+    try:
+        import csv
+
+        rows = list(csv.DictReader(results_csv.open())) if results_csv.exists() else []
+        if rows:
+            last = rows[-1]
+            prev = diff({k: last[k] for k in BEST if k in last and last[k] != ""}) + f"  (vs {last.get('tag', '?')})"
+    except Exception:  # noqa: BLE001
+        pass
+    return {"changes_vs_best": diff(BEST), "changes_vs_prev": prev, "commit_subject": commit_subject(), "note": note}

@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from twin.data import load, make_null_conversations  # noqa: E402
 from twin.envfile import load_env  # noqa: E402
-from twin.answer import ANSWER_SYSTEM, REWRITE_SYSTEM, VERIFY_SYSTEM  # noqa: E402
+from twin.answer import ANSWER_SYSTEM, REWRITE_SYSTEM, VERIFY_SYSTEM, system_prompt  # noqa: E402
 from twin.llm import LLM, FakeLLM  # noqa: E402
 from twin import runinfo  # noqa: E402
 from twin.replay import TwinConfig, as_rows, run_all, summarise  # noqa: E402
@@ -78,6 +78,8 @@ def main() -> None:
     ap.add_argument("--verify", action="store_true", help="program mode: re-check each operand against the page in a second call")
     ap.add_argument("--escalate", default=None, metavar="MODEL", help="re-answer turns the free router flags (abstain / ungrounded operand) with this stronger model, e.g. claude-sonnet-5-5")
     ap.add_argument("--escalate-pages", type=int, default=6)
+    ap.add_argument("--page-rule", default="", choices=["", "first"], help="first: prompt rule for choosing between filing years of one company")
+    ap.add_argument("--note", default="", help="one line on what this run changes and why; stored on the run and every trace")
     ap.add_argument("--abstain-retry", type=int, default=0, help="if the model abstains, retry once with this many pages (0 = off)")
     ap.add_argument("--family", default="anthropic", help="anthropic | google | openai | onprem")
     ap.add_argument("--model", default=None, help="override the generation model, e.g. claude-opus-5-5")
@@ -119,17 +121,19 @@ def main() -> None:
     need_dense = args.method in {"dense", "hybrid"}
     searcher = Searcher(chunk_pages(pages, args.chunks, args.scope), need_dense=need_dense, need_rerank=args.rerank)
     cfg = TwinConfig(
-        query=args.query, memory=args.memory, answer=args.answer, scope=args.scope, pages_in_prompt=args.pages, carry=args.carry, verify=args.verify, abstain_retry_pages=args.abstain_retry, escalate_llm=big, escalate_pages=args.escalate_pages,
+        query=args.query, memory=args.memory, answer=args.answer, scope=args.scope, pages_in_prompt=args.pages, carry=args.carry, verify=args.verify, page_rule=args.page_rule, abstain_retry_pages=args.abstain_retry, escalate_llm=big, escalate_pages=args.escalate_pages,
         search=SearchConfig(method=args.method, rerank=args.rerank),
     )
 
     settings = dict(model=model, query=args.query, memory=args.memory, answer=args.answer, method=args.method, rerank=args.rerank,
-                    chunks=args.chunks, scope=args.scope, pages=args.pages, abstain_retry=args.abstain_retry, carry=args.carry, verify=args.verify, escalate=args.escalate, escalate_pages=args.escalate_pages, n=len(sample))
+                    chunks=args.chunks, scope=args.scope, pages=args.pages, abstain_retry=args.abstain_retry, carry=args.carry, verify=args.verify, page_rule=args.page_rule, escalate=args.escalate, escalate_pages=args.escalate_pages, n=len(sample))
     ids = dict(config_id=runinfo.config_id(settings),
-               prompt_hash=runinfo.prompt_hash(ANSWER_SYSTEM, REWRITE_SYSTEM, VERIFY_SYSTEM if args.verify else "", "escalate-v1" if args.escalate else ""),
+               prompt_hash=runinfo.prompt_hash(system_prompt("program", args.page_rule), REWRITE_SYSTEM, VERIFY_SYSTEM if args.verify else "", "escalate-v1" if args.escalate else ""),
                git_sha=runinfo.git_sha(), git_commit=runinfo.git_full(), sample_id=runinfo.sample_id(sample), split=args.split,
                run_id=f"{args.tag}-{time.strftime('%Y%m%d-%H%M%S')}")
     settings.update(ids)
+    changes = runinfo.change_details(settings, args.note, OUT / "results.csv")
+    settings.update(changes)
     tracer = Tracer(args.tag, settings, on=not (args.dry_run or args.no_trace))
     print("Langfuse tracing:", "ON" if tracer.lf else "off", "| MLflow tracing:", "ON" if tracer.mlflow else "off")
 
@@ -138,7 +142,7 @@ def main() -> None:
     summary = summarise(records, pages)
     summary.update(tag=args.tag, model=model, query=args.query, memory=args.memory, answer=args.answer, method=args.method,
                    rerank=args.rerank, chunks=args.chunks, scope=args.scope, pages=args.pages, n=len(sample),
-                   seconds=round(time.perf_counter() - began, 1), **ids)
+                   seconds=round(time.perf_counter() - began, 1), **ids, **changes)
     if args.answer == "program":
         from twin.contracts import ProgramReply, operation_mismatch, parse_reply
 

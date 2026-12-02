@@ -76,6 +76,21 @@ ANSWER_SYSTEM = {
     "direct": _RULES + "- Return JSON only: {\"answer\": <the final number>, \"abstain\": false}.",
 }
 
+# --page-rule first: several filings of one company are pasted together, best match first. Without a rule the model
+# tends to read the newest one; the 70-failure analysis found this behind several wrong-page errors.
+PAGE_RULE = (
+    "\n\nPages:\n"
+    "- Pages are listed best match first and may be different years of the same report.\n"
+    "- If the question names a year, use the page for that report year. If it names none, use the first page that "
+    "shows the line item, not the newest.\n"
+    "- Take every number for one answer from the same page unless the question compares years across pages."
+)
+
+
+def system_prompt(mode: str, page_rule: str = "") -> str:
+    return ANSWER_SYSTEM[mode] + (PAGE_RULE if page_rule == "first" and mode == "program" else "")
+
+
 # Second pass (--verify): same rules, plus one block that tells the model to check its own draft against the page.
 VERIFY_SYSTEM = (
     ANSWER_SYSTEM["program"]

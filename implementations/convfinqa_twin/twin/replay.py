@@ -17,7 +17,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
-from .answer import ANSWER_SYSTEM, REWRITE_SYSTEM, VERIFY_SYSTEM, answer_prompt, verify_prompt, is_correct, parse_reply_value, rewrite_prompt
+from .answer import ANSWER_SYSTEM, system_prompt, REWRITE_SYSTEM, VERIFY_SYSTEM, answer_prompt, verify_prompt, is_correct, parse_reply_value, rewrite_prompt
 from .contracts import ProgramReply, parse_reply
 from .context import PageMemory, build_query
 from .data import ABSTAIN, Conversation, Page
@@ -37,6 +37,7 @@ class TwinConfig:
     scope: str = "company"  # company | global
     pages_in_prompt: int = 3
     carry: str = "operands"  # operands | expr (also show each earlier turn's computed expression)
+    page_rule: str = ""  # "" | first: tell the model how to choose between filing years
     verify: bool = False  # program mode: a second call re-checks each operand against the page
     escalate_llm: object = None  # a stronger model; when set, turns the router flags are re-answered by it
     escalate_pages: int = 6
@@ -113,12 +114,12 @@ def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searc
             # 3. answer
             context = [pages[p].full_text() for p in found[: cfg.pages_in_prompt]]
             base = answer_prompt(context, history, turn.question, used, exprs)
-            reply = llm(ANSWER_SYSTEM[cfg.answer], base, name="answer")
+            reply = llm(system_prompt(cfg.answer, cfg.page_rule), base, name="answer")
             pred, operands = parse_reply_value(reply, cfg.answer)
             if pred == ABSTAIN and cfg.abstain_retry_pages > cfg.pages_in_prompt:
                 wider = [pages[p].full_text() for p in found[: cfg.abstain_retry_pages]]
                 base = answer_prompt(wider, history, turn.question, used, exprs)
-                retry = llm(ANSWER_SYSTEM[cfg.answer], base, name="answer_retry")
+                retry = llm(system_prompt(cfg.answer, cfg.page_rule), base, name="answer_retry")
                 pred2, operands2 = parse_reply_value(retry, cfg.answer)
                 if pred2 != ABSTAIN:
                     reply, pred, operands = retry, pred2, operands2
