@@ -36,3 +36,100 @@ def test_scoring():
     assert not is_correct(-35.8, 35.8)  # sign matters
     assert is_correct(ABSTAIN, ABSTAIN) and not is_correct(3.0, ABSTAIN)
     assert is_correct("No", "no")
+
+
+# --------------------------------------------------------------------------- #
+# Extra scores (twin/metrics.py)
+# --------------------------------------------------------------------------- #
+import json  # noqa: E402
+
+from twin.data import Page  # noqa: E402
+from twin.metrics import (  # noqa: E402
+    abstention_scores,
+    classify,
+    cluster_bootstrap,
+    conversation_scores,
+    extra_scores,
+    grounding_scores,
+    hit_at,
+    ndcg_at,
+    paired_cluster_bootstrap,
+)
+from twin.replay import TurnRecord  # noqa: E402
+
+
+def rec(conv="c1", turn=0, rank=1, in_prompt=True, pred=1.0, gold=1.0, null=False, raw="", shown=("p1",)):
+    lenient, strict = is_correct(pred, gold), is_correct(pred, gold, lenient=False)
+    return TurnRecord(conv, turn, "q", "q", "p1", rank, in_prompt, pred, gold, lenient, strict, null, raw, shown, 0.5)
+
+
+def test_retrieval_scores():
+    rs = [rec(rank=1), rec(rank=3), rec(rank=0, in_prompt=False)]
+    assert hit_at(rs, 1) == pytest.approx(0.3333, abs=1e-4)
+    assert hit_at(rs, 3) == pytest.approx(0.6667, abs=1e-4)
+    assert ndcg_at(rs, 5) == pytest.approx((1 + 0.5) / 3, abs=1e-4)
+
+
+def test_failure_labels():
+    assert classify(rec(pred=0.126, gold=0.12574)) == "correct"
+    assert classify(rec(pred=12.574, gold=0.12574)) == "scale_slip"
+    assert classify(rec(pred=ABSTAIN, gold=5.0)) == "false_abstain"
+    assert classify(rec(pred=9.0, gold=5.0, in_prompt=False, rank=0)) == "retrieval_miss"
+    assert classify(rec(pred=-35.8, gold=35.8)) == "sign_error"
+    assert classify(rec(pred=9.0, gold=5.0)) == "wrong_value"
+
+
+def test_conversation_scores():
+    turns = [rec(turn=0), rec(turn=1, pred=9.0, gold=5.0), rec(turn=2, pred=9.0, gold=5.0), rec(conv="c2"), rec(conv="c2", turn=1)]
+    got = conversation_scores(turns)
+    assert got["acc_after_earlier_error"] == 0.0  # c1 turn 3 follows a miss and is also wrong
+    assert got["acc_after_clean_history"] == pytest.approx(0.75)  # c1 t1, c2 t1, c2 t2 right; c1 t2 wrong
+    assert got["conversation_progress"] == pytest.approx((1 / 3 + 1.0) / 2, abs=1e-4)
+
+
+def test_abstention_scores():
+    answerable = [rec(pred=1.0), rec(pred=ABSTAIN, gold=1.0)]
+    nulls = [rec(pred=ABSTAIN, gold=ABSTAIN, null=True), rec(pred=3.0, gold=ABSTAIN, null=True)]
+    got = abstention_scores(answerable, nulls)
+    assert got["abstain_precision"] == 0.5 and got["abstain_recall"] == 0.5 and got["abstain_f1"] == 0.5
+    assert got["selective_accuracy"] == 1.0
+    assert got["coverage"] == 0.5
+
+
+def test_grounding():
+    page = Page("p1", "X", "2009", ("Revenue was 1,018 in 2009.",), (("a", "b"), ("rev", "128")), ())
+    pages = {"p1": page}
+    good = rec(raw=json.dumps({"expression": "1018 - 128"}))
+    bad = rec(turn=1, raw=json.dumps({"expression": "1018 - 999"}))
+    got = grounding_scores([good, bad], pages)
+    assert got["ungrounded_number_rate"] == 0.25
+    assert got["ungrounded_program_rate"] == 0.5
+    # direct mode has no expression to check
+    assert grounding_scores([rec(raw='{"answer": 3}')], pages)["ungrounded_program_rate"] is None
+
+
+def test_bootstrap():
+    rs = [rec(conv=f"c{i}", pred=1.0 if i % 2 else 9.0) for i in range(20)]
+    point, lo, hi = cluster_bootstrap(rs, lambda r: float(r.correct), samples=500)
+    assert point == 0.5 and lo < 0.5 < hi
+    better = [rec(conv=f"c{i}") for i in range(20)]
+    diff, lo, hi = paired_cluster_bootstrap(better, rs, lambda r: float(r.correct), samples=500)
+    assert diff == 0.5 and lo > 0
+
+
+def test_extra_scores_runs_end_to_end():
+    out = extra_scores([rec(), rec(conv="n", pred=ABSTAIN, gold=ABSTAIN, null=True)], {})
+    assert out["hit_at_1"] == 1.0 and out["abstain_recall"] == 1.0
+
+
+def test_score_groups_switch_from_env():
+    from twin.metrics import enabled_groups
+
+    assert "retrieval" in enabled_groups({})
+    assert enabled_groups({"TWIN_SCORES": "none"}) == []
+    assert enabled_groups({"TWIN_SCORES": "retrieval,failures"}) == ["retrieval", "failures"]
+    assert "grounding" not in enabled_groups({"TWIN_SCORES_SKIP": "grounding"})
+    with pytest.raises(ValueError):
+        enabled_groups({"TWIN_SCORES": "bogus"})
+    out = extra_scores([rec()], {}, groups=["retrieval"])
+    assert "hit_at_3" in out and "latency_p50_s" not in out

@@ -13,11 +13,13 @@ conversation accuracy shows that.
 
 from __future__ import annotations
 
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from .answer import ANSWER_SYSTEM, REWRITE_SYSTEM, answer_prompt, is_correct, parse_answer, rewrite_prompt
 from .data import ABSTAIN, Conversation, Page
+from .metrics import extra_scores
 from .retrieval import SearchConfig, Searcher
 from .tracing import Tracer
 
@@ -50,6 +52,8 @@ class TurnRecord:
     correct_strict: bool
     is_null: bool
     raw_reply: str
+    pages_shown: tuple[str, ...] = ()  # page ids pasted into the prompt, best first
+    latency_s: float = 0.0  # wall time for this turn (rewrite + search + answer)
 
 
 def _fmt(value: float | str) -> str:
@@ -65,6 +69,7 @@ def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searc
     records = []
     scope_key = conv.company if cfg.scope == "company" else "ALL"
     for t, turn in enumerate(conv.turns):
+        started = time.perf_counter()
         with tracer.turn(conv.conv_id, t, turn.question, conv.is_null) as span:
             # 1. search query
             if cfg.query == "raw":
@@ -89,6 +94,7 @@ def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searc
             record = TurnRecord(
                 conv.conv_id, t, turn.question, query, conv.page_id, rank, 0 < rank <= cfg.pages_in_prompt, pred, turn.gold,
                 is_correct(pred, turn.gold), is_correct(pred, turn.gold, lenient=False), conv.is_null, reply,
+                tuple(found[: cfg.pages_in_prompt]), round(time.perf_counter() - started, 3),
             )
             tracer.finish_turn(span, record)
         records.append(record)
@@ -104,7 +110,7 @@ def run_all(conversations, pages, searcher, llm, cfg: TwinConfig, workers: int =
         return [r for batch in batches for r in batch]
 
 
-def summarise(records: list[TurnRecord]) -> dict:
+def summarise(records: list[TurnRecord], pages: dict[str, Page] | None = None) -> dict:
     ans = [r for r in records if not r.is_null]
     nul = [r for r in records if r.is_null]
     convs: dict[str, list[TurnRecord]] = {}
@@ -125,6 +131,7 @@ def summarise(records: list[TurnRecord]) -> dict:
         "false_abstention": share(ans, lambda r: r.pred == ABSTAIN),
         "null_questions": len(nul),
         "abstention_on_unanswerable": share(nul, lambda r: r.pred == ABSTAIN),
+        **extra_scores(records, pages),
     }
 
 

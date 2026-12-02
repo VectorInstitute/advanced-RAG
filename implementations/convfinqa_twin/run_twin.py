@@ -21,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from twin.data import load, make_null_conversations  # noqa: E402
+from twin.envfile import load_env  # noqa: E402
 from twin.llm import LLM, FakeLLM  # noqa: E402
 from twin.replay import TwinConfig, as_rows, run_all, summarise  # noqa: E402
 from twin.retrieval import SearchConfig, Searcher, chunk_pages  # noqa: E402
@@ -54,6 +55,7 @@ def cost_fields(llm, conversations: int) -> dict:
 
 
 def main() -> None:
+    load_env()
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default="run", help="name for this run in results.csv")
     ap.add_argument("--n", type=int, default=100, help="conversations to replay (421 = all)")
@@ -101,11 +103,14 @@ def main() -> None:
 
     began = time.perf_counter()
     records = run_all(sample + nulls, pages, searcher, llm, cfg, workers=args.workers, tracer=tracer)
-    summary = summarise(records)
+    summary = summarise(records, pages)
     summary.update(tag=args.tag, model=model, query=args.query, answer=args.answer, method=args.method,
                    rerank=args.rerank, chunks=args.chunks, scope=args.scope, pages=args.pages, n=len(sample),
                    seconds=round(time.perf_counter() - began, 1))
     summary.update(cost_fields(llm, len(sample)))
+    correct_turns = sum(1 for r in records if r.correct and not r.is_null)
+    summary["cost_per_correct_turn_usd"] = round(summary["cost_usd"] / correct_turns, 5) if correct_turns else None
+    summary["tokens_per_correct_turn"] = round((llm.input_tokens + llm.output_tokens) / correct_turns) if correct_turns else None
 
     OUT.mkdir(exist_ok=True)
     (OUT / f"run_{args.tag}.json").write_text(json.dumps({"summary": summary, "turns": as_rows(records)}, indent=1))
