@@ -189,3 +189,24 @@ def test_operation_field_and_mismatch():
     assert operation_mismatch(ProgramReply(operation="difference", expression="(15 - 19) / 19"))
     assert operation_mismatch(ProgramReply(operation="percent_change", expression="15 - 19"))
     assert ANSWER_SYSTEM["program"].index('"operation"') < ANSWER_SYSTEM["program"].index('"operands"')
+
+
+def test_router_flags_abstain_and_ungrounded_only():
+    from twin.contracts import Operand
+    from twin.escalate import should_escalate
+
+    page = ["Revenue 2009 1,018 2008 890"]
+    ok = [Operand(item="rev", year="2009", value=1018.0)]
+    bad = [Operand(item="rev", year="2009", value=1019.5)]
+    assert not should_escalate(False, ok, page, set())
+    assert should_escalate(True, [], page, set())
+    assert should_escalate(False, bad, page, set())
+    assert not should_escalate(False, bad, page, {1019.5})  # carried from an earlier answer
+    assert not should_escalate(False, [Operand(item="r", value=10.18)], page, set())  # percent form
+
+
+def test_escalation_prompt_shows_draft_only_when_there_is_one():
+    from twin.escalate import escalation_prompt
+
+    assert "FIRST ATTEMPT" in escalation_prompt("P", '{"x":1}')
+    assert "could not answer" in escalation_prompt("P", None)

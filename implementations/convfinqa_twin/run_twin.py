@@ -33,24 +33,25 @@ from twin.tracing import Tracer  # noqa: E402
 OUT = Path(__file__).parent / "outputs"
 
 
-def cost_fields(llm, conversations: int) -> dict:
+def cost_fields(llm, conversations: int, big=None) -> dict:
     """What this run cost: calls, tokens and dollars, priced at the key's rates.
 
     Cached replies make no API call, so they cost $0 and only count as cached_calls.
     """
     cost = 0.0
-    if llm.live_calls:
+    live = llm.live_calls + (big.live_calls if big else 0)
+    if live:
         try:
             from aieng.advanced_rag import metering, spend
 
             cost = spend.price(metering.default_meter()).total
         except Exception:  # noqa: BLE001 - pricing is best-effort; fall back to Haiku list price
-            cost = (llm.input_tokens * 0.10 + llm.output_tokens * 0.50) / 1e6
+            cost = (llm.input_tokens * 0.10 + llm.output_tokens * 0.50 + (big.input_tokens * 2.0 + big.output_tokens * 10.0 if big else 0)) / 1e6
     return {
-        "model_calls": llm.live_calls,
-        "cached_calls": llm.cached_calls,
-        "input_tokens": llm.input_tokens,
-        "output_tokens": llm.output_tokens,
+        "model_calls": live,
+        "cached_calls": llm.cached_calls + (big.cached_calls if big else 0),
+        "input_tokens": llm.input_tokens + (big.input_tokens if big else 0),
+        "output_tokens": llm.output_tokens + (big.output_tokens if big else 0),
         "cost_usd": round(cost, 4),
         "cost_per_conversation_usd": round(cost / max(1, conversations), 5),
     }
@@ -75,6 +76,8 @@ def main() -> None:
     ap.add_argument("--pages", type=int, default=3, help="pages pasted into the prompt")
     ap.add_argument("--carry", default="operands", choices=["operands", "expr"], help="what earlier turns show the model: operands, or operands + computed expression")
     ap.add_argument("--verify", action="store_true", help="program mode: re-check each operand against the page in a second call")
+    ap.add_argument("--escalate", default=None, metavar="MODEL", help="re-answer turns the free router flags (abstain / ungrounded operand) with this stronger model, e.g. claude-sonnet-5-5")
+    ap.add_argument("--escalate-pages", type=int, default=6)
     ap.add_argument("--abstain-retry", type=int, default=0, help="if the model abstains, retry once with this many pages (0 = off)")
     ap.add_argument("--family", default="anthropic", help="anthropic | google | openai | onprem")
     ap.add_argument("--model", default=None, help="override the generation model, e.g. claude-opus-5-5")
@@ -110,17 +113,20 @@ def main() -> None:
         models = choose_models(args.family, generation=args.model, show=True)
         llm, model = LLM(models.generation), models.generation.model
 
+    big = None
+    if args.escalate:
+        big = FakeLLM() if args.dry_run else LLM(choose_models(args.family, generation=args.escalate).generation)
     need_dense = args.method in {"dense", "hybrid"}
     searcher = Searcher(chunk_pages(pages, args.chunks, args.scope), need_dense=need_dense, need_rerank=args.rerank)
     cfg = TwinConfig(
-        query=args.query, memory=args.memory, answer=args.answer, scope=args.scope, pages_in_prompt=args.pages, carry=args.carry, verify=args.verify, abstain_retry_pages=args.abstain_retry,
+        query=args.query, memory=args.memory, answer=args.answer, scope=args.scope, pages_in_prompt=args.pages, carry=args.carry, verify=args.verify, abstain_retry_pages=args.abstain_retry, escalate_llm=big, escalate_pages=args.escalate_pages,
         search=SearchConfig(method=args.method, rerank=args.rerank),
     )
 
     settings = dict(model=model, query=args.query, memory=args.memory, answer=args.answer, method=args.method, rerank=args.rerank,
-                    chunks=args.chunks, scope=args.scope, pages=args.pages, abstain_retry=args.abstain_retry, carry=args.carry, verify=args.verify, n=len(sample))
+                    chunks=args.chunks, scope=args.scope, pages=args.pages, abstain_retry=args.abstain_retry, carry=args.carry, verify=args.verify, escalate=args.escalate, escalate_pages=args.escalate_pages, n=len(sample))
     ids = dict(config_id=runinfo.config_id(settings),
-               prompt_hash=runinfo.prompt_hash(ANSWER_SYSTEM, REWRITE_SYSTEM, VERIFY_SYSTEM if args.verify else ""),
+               prompt_hash=runinfo.prompt_hash(ANSWER_SYSTEM, REWRITE_SYSTEM, VERIFY_SYSTEM if args.verify else "", "escalate-v1" if args.escalate else ""),
                git_sha=runinfo.git_sha(), git_commit=runinfo.git_full(), sample_id=runinfo.sample_id(sample), split=args.split,
                run_id=f"{args.tag}-{time.strftime('%Y%m%d-%H%M%S')}")
     settings.update(ids)
@@ -139,10 +145,10 @@ def main() -> None:
         replies = [parse_reply(r.raw_reply, True) for r in records if not r.is_null and r.raw_reply]
         replies = [x for x in replies if isinstance(x, ProgramReply) and not x.abstain]
         summary["operation_mismatch_rate"] = round(sum(operation_mismatch(x) for x in replies) / len(replies), 4) if replies else None
-    summary.update(cost_fields(llm, len(sample)))
+    summary.update(cost_fields(llm, len(sample), big))
     correct_turns = sum(1 for r in records if r.correct and not r.is_null)
     summary["cost_per_correct_turn_usd"] = round(summary["cost_usd"] / correct_turns, 5) if correct_turns else None
-    summary["tokens_per_correct_turn"] = round((llm.input_tokens + llm.output_tokens) / correct_turns) if correct_turns else None
+    summary["tokens_per_correct_turn"] = round((summary["input_tokens"] + summary["output_tokens"]) / correct_turns) if correct_turns else None
 
     OUT.mkdir(exist_ok=True)
     out_file.write_text(json.dumps({"summary": summary, "turns": as_rows(records)}, indent=1))

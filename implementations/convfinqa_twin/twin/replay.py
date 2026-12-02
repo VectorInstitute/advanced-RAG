@@ -21,6 +21,7 @@ from .answer import ANSWER_SYSTEM, REWRITE_SYSTEM, VERIFY_SYSTEM, answer_prompt,
 from .contracts import ProgramReply, parse_reply
 from .context import PageMemory, build_query
 from .data import ABSTAIN, Conversation, Page
+from .escalate import escalation_prompt, numbers_in, should_escalate
 from .metrics import extra_scores
 from .retrieval import SearchConfig, Searcher
 from .tracing import Tracer
@@ -36,6 +37,8 @@ class TwinConfig:
     pages_in_prompt: int = 3
     carry: str = "operands"  # operands | expr (also show each earlier turn's computed expression)
     verify: bool = False  # program mode: a second call re-checks each operand against the page
+    escalate_llm: object = None  # a stronger model; when set, turns the router flags are re-answered by it
+    escalate_pages: int = 6
     abstain_retry_pages: int = 0  # >0: when the model abstains, ask once more with this many pages (0 = off)
     search: SearchConfig = None  # type: ignore[assignment]
 
@@ -61,6 +64,8 @@ class TurnRecord:
     raw_reply: str
     pages_shown: tuple[str, ...] = ()  # page ids pasted into the prompt, best first
     latency_s: float = 0.0  # wall time for this turn (rewrite + search + answer)
+    escalated: bool = False  # re-answered by the stronger model
+    draft_pred: float | str = ""  # the cheap model's answer before escalation (when escalated)
 
 
 def _fmt(value: float | str) -> str:
@@ -79,6 +84,7 @@ def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searc
     tracer = tracer or Tracer("off", {}, on=False)
     history: list[tuple[str, str]] = []
     used: list = []  # operands each earlier answer named, shown to the next turn
+    prior: set[float] = set()  # numbers named by earlier answers, so a carried value counts as grounded
     exprs: list[str] = []  # expression each earlier answer computed (shown only with carry=expr)
     records = []
     memory = PageMemory(cfg.memory, weight=cfg.memory_weight)
@@ -117,16 +123,32 @@ def run_conversation(conv: Conversation, pages: dict[str, Page], searcher: Searc
                 pred3, operands3 = parse_reply_value(checked, cfg.answer)
                 if pred3 != ABSTAIN:
                     reply, pred, operands = checked, pred3, operands3
+            # 3c. escalate: the router flags unreliable answers; the stronger model answers them instead
+            escalated, draft_pred = False, ""
+            if cfg.escalate_llm is not None and cfg.answer == "program":
+                shown = [pages[p].full_text() for p in found[: cfg.pages_in_prompt]]
+                if should_escalate(pred == ABSTAIN, operands, shown, prior):
+                    wide = [pages[p].full_text() for p in found[: cfg.escalate_pages]]
+                    big_base = answer_prompt(wide, history, turn.question, used, exprs)
+                    draft = None if pred == ABSTAIN else reply
+                    big = cfg.escalate_llm(ANSWER_SYSTEM[cfg.answer], escalation_prompt(big_base, draft), name="escalate")
+                    pred_big, operands_big = parse_reply_value(big, cfg.answer)
+                    escalated, draft_pred = True, pred
+                    if pred_big != ABSTAIN or pred == ABSTAIN:
+                        reply, pred, operands = big, pred_big, operands_big
             # 4. score
             record = TurnRecord(
                 conv.conv_id, t, turn.question, query, conv.page_id, rank, 0 < rank <= cfg.pages_in_prompt, pred, turn.gold,
                 is_correct(pred, turn.gold), is_correct(pred, turn.gold, lenient=False), conv.is_null, reply,
-                tuple(found[: cfg.pages_in_prompt]), round(time.perf_counter() - started, 3),
+                tuple(found[: cfg.pages_in_prompt]), round(time.perf_counter() - started, 3), escalated, draft_pred,
             )
             tracer.finish_turn(span, record)
         records.append(record)
         history.append((turn.question, _fmt(pred)))
         used.append(operands)
+        prior |= {abs(o.value) for o in operands if o.value is not None}
+        if isinstance(pred, float):
+            prior.add(abs(pred))
         exprs.append(_expression(reply) if cfg.carry == "expr" and pred != ABSTAIN else "")
     tracer.finish_conversation(conv.conv_id, records)
     return records
@@ -157,6 +179,7 @@ def summarise(records: list[TurnRecord], pages: dict[str, Page] | None = None) -
         "turn_accuracy": share(ans, lambda r: r.correct),
         "turn_accuracy_strict": share(ans, lambda r: r.correct_strict),
         "conversation_accuracy": share(list(convs.values()), lambda rs: all(r.correct for r in rs)),
+        "escalation_rate": share(ans, lambda r: r.escalated),
         "false_abstention": share(ans, lambda r: r.pred == ABSTAIN),
         "null_questions": len(nul),
         "abstention_on_unanswerable": share(nul, lambda r: r.pred == ABSTAIN),
