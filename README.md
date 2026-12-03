@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/assets/banner.avif" width="100%" alt="Conway's Game of Life cells on a blue-to-purple gradient, forming one circle that a second circle joins and leaves, overlapping in the middle"></p>
 
-# Advanced RAG Bootcamp
+# Advanced RAG Bootcampt
 
 Advanced RAG extends a foundational RAG pipeline into
 enterprise retrieval: complex and multimodal documents, tables, multi-source

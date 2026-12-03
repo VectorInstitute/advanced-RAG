@@ -12,17 +12,17 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from aieng.advanced_rag.tracing.langfuse import init_langfuse_tracing, langfuse_trace
 from aieng.advanced_rag import spend
 from aieng.advanced_rag.agents.tools import ToolFunction
 from aieng.advanced_rag.metering import UsageMeter
 from aieng.advanced_rag.models import ModelSet, choose_models
 from aieng.advanced_rag.proxy import resolve_api_key, resolve_base_url
 from aieng.advanced_rag.spend import SpendLimitReached
+from aieng.advanced_rag.tracing import RunTracer
 from synthesis_lab.corpora import Corpus, Question, load_corpus, load_rewrites
 from synthesis_lab.decomposition import DECOMPOSITION_TEMPLATE, DecompositionAnswerer
 from synthesis_lab.dense_baseline import ANSWER_TEMPLATE
-from synthesis_lab.evaluation import summarize
+from synthesis_lab.evaluation import question_scores, summarize
 from synthesis_lab.ircot import IRCOT_INSTRUCTION, IRCoTAnswerer
 from synthesis_lab.methods import DenseAnswerer
 from synthesis_lab.runtime import (
@@ -34,6 +34,21 @@ from synthesis_lab.runtime import (
     write_json,
 )
 from synthesis_lab.vectors import corpus_vectors
+
+
+#: The per-question scores sent to Langfuse, a subset of ``question_scores``.
+#: Answer quality, evidence relevance, source attribution, and abstention: the
+#: four things the method comparison is read on.
+TRACED_SCORES = (
+    "token_f1",
+    "exact_match",
+    "recall_at_5",
+    "recall_at_10",
+    "generation_all_supports",
+    "answered_with_valid_citations",
+    "abstained",
+    "failure",
+)
 
 
 def experiment_spec(
@@ -124,8 +139,15 @@ async def run(  # noqa: PLR0915 - metered execution and checkpoint lifecycle
     workers: int = 1,
     response_cache: Path | None = None,
     models: ModelSet | None = None,
+    tracer: RunTracer | None = None,
 ) -> dict[str, Any]:
-    """Execute or resume a matched run, retaining failures with zero credit."""
+    """Execute or resume a matched run, retaining failures with zero credit.
+
+    Each question is its own Langfuse trace, named ``<corpus>/<method>/<id>``
+    and carrying that question's scores, grouped into one session per run. Pass
+    a ``tracer`` to set the session, or leave it None for a new one. All of it
+    is skipped without Langfuse keys.
+    """
     if workers < 1:
         raise ValueError("workers must be positive")
     models = models or choose_models()
@@ -182,53 +204,84 @@ async def run(  # noqa: PLR0915 - metered execution and checkpoint lifecycle
     done = {r["question_id"] for r in report["records"]}
     semaphore = asyncio.Semaphore(workers)
     started = time.perf_counter()
+    # One trace per question, grouped into one Langfuse session for the run.
+    # The run-wide tags and metadata are what Langfuse filters methods on.
+    tracer = tracer or RunTracer(
+        f"{corpus.name}/{method}",
+        tags=["ri2", corpus.name, method],
+        metadata={"corpus": corpus.name, "method": method, "generation_model": models.generation.model},
+        session_id=f"ri2-{corpus.name}-{method}-{time.strftime('%Y%m%d-%H%M%S')}",
+    )
 
     async def one(q: Question) -> None:
         async with semaphore:
             begin = time.perf_counter()
-            with meter.question(q.question_id):
-                try:
-                    # The reference decomposer keeps its last plan for tracing.
-                    # Give each concurrent question a private instance.
-                    implementation: Any = (
-                        DecompositionAnswerer(corpus.passages, docs, encode, plan, complete)
-                        if method == "decomposition"
-                        else answerer
-                    )
-                    result = (
-                        await implementation.aanswer(q.question_id, q.question)
-                        if method == "ircot"
-                        else await asyncio.to_thread(implementation.answer, q.question_id, q.question)
-                    )
-                    trace = implementation.traces[q.question_id]
-                    row = {
-                        "question_id": q.question_id,
-                        "answer": result.answer.text,
-                        "abstained": result.abstained,
-                        "retrieved_ids": trace.get("retrieved_ids", result.retrieved_ids),
-                        "generation_ids": trace["generation_ids"],
-                        "citation_ids": list(result.answer.chunk_ids),
-                        "dropped_citations": list(result.answer.dropped_citations),
-                        "stop_reason": trace.get("stop_reason", result.answer.reason or "answered"),
-                        "failure": None,
-                        "trace": trace,
-                        "result": result.to_dict(),
-                    }
-                except SpendLimitReached:
-                    report["interrupted"] = {"reason": "spend_limit", "question_id": q.question_id}
-                    write_json(output, report)
-                    raise
-                except Exception as error:
-                    row = {
-                        "question_id": q.question_id,
-                        "answer": "",
-                        "abstained": True,
-                        "retrieved_ids": [],
-                        "generation_ids": [],
-                        "citation_ids": [],
-                        "stop_reason": "execution_failure",
-                        "failure": {"type": type(error).__name__, "message": str(error)[:500]},
-                    }
+            # Every model call the question makes nests under its trace. The
+            # category is what compares single-doc, cross-doc, and multi-hop
+            # questions in Langfuse.
+            with tracer.question(
+                q.question_id,
+                question=q.question,
+                tags=[q.category],
+                metadata={"category": q.category, "wording": q.wording},
+            ) as traced:
+                with meter.question(q.question_id):
+                    try:
+                        # The reference decomposer keeps its last plan for tracing.
+                        # Give each concurrent question a private instance.
+                        implementation: Any = (
+                            DecompositionAnswerer(corpus.passages, docs, encode, plan, complete)
+                            if method == "decomposition"
+                            else answerer
+                        )
+                        result = (
+                            await implementation.aanswer(q.question_id, q.question)
+                            if method == "ircot"
+                            else await asyncio.to_thread(implementation.answer, q.question_id, q.question)
+                        )
+                        trace = implementation.traces[q.question_id]
+                        row = {
+                            "question_id": q.question_id,
+                            "answer": result.answer.text,
+                            "abstained": result.abstained,
+                            "retrieved_ids": trace.get("retrieved_ids", result.retrieved_ids),
+                            "generation_ids": trace["generation_ids"],
+                            "citation_ids": list(result.answer.chunk_ids),
+                            "dropped_citations": list(result.answer.dropped_citations),
+                            "stop_reason": trace.get("stop_reason", result.answer.reason or "answered"),
+                            "failure": None,
+                            "trace": trace,
+                            "result": result.to_dict(),
+                        }
+                    except SpendLimitReached:
+                        report["interrupted"] = {"reason": "spend_limit", "question_id": q.question_id}
+                        write_json(output, report)
+                        raise
+                    except Exception as error:
+                        row = {
+                            "question_id": q.question_id,
+                            "answer": "",
+                            "abstained": True,
+                            "retrieved_ids": [],
+                            "generation_ids": [],
+                            "citation_ids": [],
+                            "stop_reason": "execution_failure",
+                            "failure": {"type": type(error).__name__, "message": str(error)[:500]},
+                        }
+                failure = row.get("failure")
+                traced.record(
+                    {
+                        "answer": row["answer"],
+                        "abstained": row["abstained"],
+                        "stop_reason": row["stop_reason"],
+                        "citation_ids": row["citation_ids"],
+                    },
+                    error=failure["message"] if failure else None,
+                )
+                # The same per-question scores that summarize() averages into
+                # the report. They are sent when the trace closes.
+                scores = question_scores(q, row)
+                traced.score({name: scores[name] for name in TRACED_SCORES}, comment=row["stop_reason"])
             row["usage"] = meter.per_question()[q.question_id].to_dict()
             row["elapsed_seconds"] = time.perf_counter() - begin
             report["records"].append(row)
@@ -239,6 +292,8 @@ async def run(  # noqa: PLR0915 - metered execution and checkpoint lifecycle
             )
 
     await asyncio.gather(*(one(q) for q in corpus.questions if q.question_id not in done))
+    if tracer.session_url:
+        print(f"Langfuse session: {tracer.session_url}", flush=True)
     order = {q.question_id: i for i, q in enumerate(corpus.questions)}
     report["records"].sort(key=lambda row: order[row["question_id"]])
     report["scores"] = summarize(corpus.questions, report["records"])
@@ -323,24 +378,17 @@ def main() -> None:
             corpus = replace(corpus, questions=tuple(selected))
         models = choose_models(show=True)
         try:
-            init_langfuse_tracing()
-            with langfuse_trace(
-                f"ri2-{args.corpus}-{args.method}",
-                tags=["ri2", args.corpus, args.method],
-                metadata={"models": models.as_dict(), "questions": len(corpus.questions)},
-            ) as trace:
-                report = asyncio.run(
-                    run(
-                        corpus,
-                        args.method,
-                        args.output,
-                        args.cache_dir,
-                        workers=args.workers,
-                        response_cache=args.response_cache_dir,
-                        models=models,
-                    )
+            report = asyncio.run(
+                run(
+                    corpus,
+                    args.method,
+                    args.output,
+                    args.cache_dir,
+                    workers=args.workers,
+                    response_cache=args.response_cache_dir,
+                    models=models,
                 )
-            print("Langfuse trace:", trace.trace_url)
+            )
         finally:
             print(spend.report())
     print(json.dumps({k: report.get(k) for k in ("completed", "coverage_complete", "scores")}, indent=2))
