@@ -159,12 +159,22 @@ def light_mapping(directory: Path, corpus: Corpus, *, allow_incomplete: bool = F
     if any(docs[pid].get("content") != text for pid, text in expected.items()):
         raise ValueError("LightRAG document bytes differ from the corpus")
     chunks = json.loads((directory / "kv_store_text_chunks.json").read_text())
+    # Newer LightRAG stores only the basename of each inserted file path, so an id
+    # holding "/" (FINTRAC's "fintrac::<section>/<doc>::NNN") comes back truncated.
+    # Accept that form only where it names exactly one passage.
+    by_name: dict[str, list[str]] = {}
+    for pid in known:
+        by_name.setdefault(Path(pid).name, []).append(pid)
     mapping = {}
     for chunk_id, chunk in chunks.items():
         pid = chunk.get("full_doc_id")
-        if pid not in known or chunk.get("file_path") != pid:
+        file_path = chunk.get("file_path")
+        if pid not in known or (file_path != pid and by_name.get(str(file_path)) != [pid]):
             raise ValueError("LightRAG chunk does not resolve to an original corpus passage")
         mapping[chunk_id] = pid
+        if file_path != pid:
+            # Retrieval reports file_path as the document id; map it back.
+            mapping[str(file_path)] = pid
     if not mapping or (set(mapping.values()) != known and not allow_incomplete):
         raise ValueError("LightRAG chunks do not cover the complete corpus")
     return mapping

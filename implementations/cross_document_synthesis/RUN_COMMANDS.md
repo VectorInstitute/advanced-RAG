@@ -99,8 +99,8 @@ for backend in hipporag2 lightrag; do
 done
 ```
 
-No graph index exists for MultiHop-RAG or FINTRAC, so the graph arms are
-MuSiQue only.
+RI #4 released graph indexes for MuSiQue only. FINTRAC builds its own (section
+4); MultiHop-RAG has no graph arms.
 
 ## 3. MultiHop-RAG news articles (live)
 
@@ -169,6 +169,30 @@ done
 `--per-category 0` matters here: the default of 10 would cut the 30 single-doc
 test questions to 10.
 
+Graph arms (HippoRAG 2, LightRAG) build their own index over all 564 FINTRAC
+passages with RI #4's build code and settings, once per pinned snapshot. The
+index holds article text, so it stays beside the snapshot in the corpus cache
+(`<cache>/corpora/fintrac/graph/<snapshot digest>/<backend>/`) and is never
+committed. Building is the expensive step: on the order of 1,500-2,500
+extraction calls for LightRAG and about 600 for HippoRAG 2. Querying then makes
+one or two retrieval calls per question plus the usual answer call, and the
+reports pair with dense in `run_evaluation.py`.
+
+```bash
+for backend in hipporag2 lightrag; do
+  python $LAB/run_fintrac_graph.py build --backend $backend      # live: index build
+  python $LAB/run_fintrac_graph.py query --live --backend $backend --corpus fintrac-test \
+    --workers 4 --output "$STORE/fintrac-test/$backend.json"
+done
+```
+
+`query --build-missing` builds the index first when it is absent. A re-pinned
+snapshot has a new digest, so it needs a fresh build.
+
+In notebooks, [01_construction_provenance_store_fintrac.ipynb](01_construction_provenance_store_fintrac.ipynb)
+builds, validates and inspects the indexes (`RUN_EXPENSIVE = True` builds);
+notebook 06 only queries indexes that already exist.
+
 ## 5. Replay and pair any set of arms (no model calls)
 
 `run_evaluation.py` re-scores each report against the pinned annotations and
@@ -187,6 +211,8 @@ for corpus in multihop-rag fintrac-test; do
 done
 ```
 
+For FINTRAC, add `"$STORE/fintrac-test/hipporag2.json"` and
+`"$STORE/fintrac-test/lightrag.json"` to `--reports` once those arms have run.
 `--article-ruling` is ignored for corpora that don't need it. Add
 `--corrective-reports dense.json graded-single-pass.json corrective.json` to
 attach a matched MuSiQue correction cohort.
@@ -209,6 +235,7 @@ jupyter lab implementations/cross_document_synthesis/
 | --- | --- | --- |
 | `01_query_decomposition` to `04_graphrag_head_to_head` | yes, from reference artifacts | `RUN_EXPENSIVE = True` |
 | `05_decision_grid` | yes | none |
+| `01_construction_provenance_store_fintrac` | reads existing FINTRAC graph indexes | `RUN_EXPENSIVE = True` builds missing ones |
 | `06_cross_corpus_comparison` | yes for MuSiQue/NQ; new corpora need sections 3-4 above | `RUN_EXPENSIVE = True` runs missing arms |
 | `99_starter_agent` | yes | `RUN_EXPENSIVE = True` |
 

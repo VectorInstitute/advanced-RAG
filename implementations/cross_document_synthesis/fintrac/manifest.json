@@ -1,0 +1,343 @@
+{
+ "parser_version": "fintrac-html-v1",
+ "fetched_at": "2026-12-02T15:28:38+00:00",
+ "index_url": "https://fintrac-canafe.canada.ca/intel/sintel-eng.json",
+ "licence": {
+  "name": "Government of Canada terms and conditions (Crown copyright)",
+  "url": "https://www.canada.ca/en/transparency/terms.html",
+  "permits_commercial_use": false,
+  "attribution": "Contains information from FINTRAC strategic intelligence publications, Financial Transactions and Reports Analysis Centre of Canada, https://fintrac-canafe.canada.ca/intel/sintel-eng. Reproduced copies are not official versions.",
+  "notes": "Non-commercial reproduction is permitted with due diligence on accuracy, the full title and author, and a link to the source. Commercial redistribution requires prior written permission from the copyright administrator. Article text stays in the local cache."
+ },
+ "documents": [
+  {
+   "slug": "advisories-avis/atm-ga",
+   "url": "https://fintrac-canafe.canada.ca/intel/advisories-avis/atm-ga-eng",
+   "title": "The role of virtual currency automated teller machines in laundering the proceeds of crime",
+   "kind": "Sectoral and geographic advisory",
+   "topics": [
+    "Virtual currency"
+   ],
+   "published": "2024-05-14",
+   "passages": 21,
+   "text_sha256": "f322d3b4a09970eb3fb147cb464a985e7b4c73b4fb3843eedafbb02abce63682"
+  },
+  {
+   "slug": "advisories-avis/bank",
+   "url": "https://fintrac-canafe.canada.ca/intel/advisories-avis/bank-eng",
+   "title": "Underground banking through unregistered money services businesses (including a video)",
+   "kind": "Sectoral and geographic advisory",
+   "topics": [
+    "Underground banking",
+    "Money services businesses"
+   ],
+   "published": "2022-05-05",
+   "passages": 19,
+   "text_sha256": "50069c03d4ac7f5e26baae8b18488a33b81e4fb5f6ccfd17435098146b6b0775"
+  },
+  {
+   "slug": "assess/tfa-2018",
+   "url": "https://fintrac-canafe.canada.ca/intel/assess/tfa-2018-eng",
+   "title": "Terrorist Financing Assessment: 2018",
+   "kind": "Assessment",
+   "topics": [
+    "Terrorism"
+   ],
+   "published": "2018-12-13",
+   "passages": 58,
+   "text_sha256": "63de6408f69d00b32fe24060eaa93155b6f658b0bb1615fc16ecbaaee3842bad"
+  },
+  {
+   "slug": "bulletins/csad-dsac",
+   "url": "https://fintrac-canafe.canada.ca/intel/bulletins/csad-dsac-eng",
+   "title": "Special Bulletin on money laundering associated with extortion directed at Canada’s South Asian diaspora",
+   "kind": "Special bulletin",
+   "topics": [
+    "Extortion"
+   ],
+   "published": "2026-04-23",
+   "passages": 19,
+   "text_sha256": "c1008812b91ee11eb8120f7c7eb21476accebb4f14777868b4ff754ccfe9def3"
+  },
+  {
+   "slug": "bulletins/gambling-jeu",
+   "url": "https://fintrac-canafe.canada.ca/intel/bulletins/gambling-jeu-eng",
+   "title": "Special Bulletin on laundering the proceeds of crime through online gambling sites",
+   "kind": "Special bulletin",
+   "topics": [
+    "Casino/Online gambling"
+   ],
+   "published": "2024-01-18",
+   "passages": 23,
+   "text_sha256": "abb1ccebac456755fd6ce41c0dd774aacd691936fbb7d74ad8bf8ca88c07b227"
+  },
+  {
+   "slug": "bulletins/imve",
+   "url": "https://fintrac-canafe.canada.ca/intel/bulletins/imve-eng",
+   "title": "Ideologically motivated violent extremism: A terrorist activity financing profile",
+   "kind": "Special bulletin",
+   "topics": [
+    "Terrorism"
+   ],
+   "published": "2021-06-15",
+   "passages": 10,
+   "text_sha256": "0f177baf2a74c943c6af3c19fe45915ca8555846b74aa0b3090670c5593b55e8"
+  },
+  {
+   "slug": "bulletins/legal-juridique",
+   "url": "https://fintrac-canafe.canada.ca/intel/bulletins/legal-juridique-eng",
+   "title": "Special Bulletin on the use of the legal profession in money laundering and sanctions evasion",
+   "kind": "Special bulletin",
+   "topics": [
+    "Legal profession",
+    "Sanctions evasion"
+   ],
+   "published": "2024-10-23",
+   "passages": 16,
+   "text_sha256": "22c8aab4761473b6124797912d3b3c2649d4df36a648d54c1e09bb47f9a50ea7"
+  },
+  {
+   "slug": "bulletins/proliferation",
+   "url": "https://fintrac-canafe.canada.ca/intel/bulletins/proliferation-eng",
+   "title": "Special Bulletin on financial activity associated with evasion of counter proliferation sanctions",
+   "kind": "Special bulletin",
+   "topics": [
+    "Sanctions evasion"
+   ],
+   "published": "2025-07-11",
+   "passages": 32,
+   "text_sha256": "939e0389c41fbcc74587bf612dd2057ed7aed295a9bffdad0e2e629ddb4d259b"
+  },
+  {
+   "slug": "bulletins/rlml",
+   "url": "https://fintrac-canafe.canada.ca/intel/bulletins/rlml-eng",
+   "title": "Special Bulletin on Russia-linked money laundering activities",
+   "kind": "Special bulletin",
+   "topics": [
+    "Sanctions evasion"
+   ],
+   "published": "2022-03-24",
+   "passages": 13,
+   "text_sha256": "4f8ef61d0aeb7bc9eeae514dd00236b495bb2bf348712bc9e42836a84a86503c"
+  },
+  {
+   "slug": "bulletins/sanctions",
+   "url": "https://fintrac-canafe.canada.ca/intel/bulletins/sanctions-eng",
+   "title": "Special Bulletin on financial activity associated with suspected sanctions evasion",
+   "kind": "Special bulletin",
+   "topics": [
+    "Sanctions evasion"
+   ],
+   "published": "2024-06-25",
+   "passages": 18,
+   "text_sha256": "369e5182450cca0eeec1406ab0a28831e8a775bc9b6872abb22c61b6bade3e03"
+  },
+  {
+   "slug": "bulletins/sport",
+   "url": "https://fintrac-canafe.canada.ca/intel/bulletins/sport-eng",
+   "title": "Special Bulletin on human trafficking risks associated with major international sporting and entertainment events",
+   "kind": "Special bulletin",
+   "topics": [
+    "Human trafficking"
+   ],
+   "published": "2026-05-28",
+   "passages": 23,
+   "text_sha256": "f87d21b4269e33ae34b58065f930ae0a28907f5c936acdbd0d1830f0e2d20633"
+  },
+  {
+   "slug": "operation/cannabis",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/cannabis-eng",
+   "title": "Laundering of proceeds from illicit cannabis",
+   "kind": "Operational alert",
+   "topics": [
+    "Drugs"
+   ],
+   "published": "2022-09-28",
+   "passages": 17,
+   "text_sha256": "83bf97b09235017863053507109b63d6dfc577f45c6cd44d3dba57dca72ee8f8"
+  },
+  {
+   "slug": "operation/casino",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/casino-eng",
+   "title": "Laundering the proceeds of crime through a casino-related underground banking scheme",
+   "kind": "Operational alert",
+   "topics": [
+    "Underground banking",
+    "Casino/Online gambling"
+   ],
+   "published": "2019-12-10",
+   "passages": 12,
+   "text_sha256": "013d5c44d2573763aceeb665ae57b3838337e2093c6f61c58017baf9303395f7"
+  },
+  {
+   "slug": "operation/covid",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/covid-eng",
+   "title": "COVID-19: Trends in money laundering and fraud",
+   "kind": "Special bulletin",
+   "topics": [
+    "Fraud"
+   ],
+   "published": "2020-07-16",
+   "passages": 10,
+   "text_sha256": "738f1d85fed6e4747d3a810888fd79f4c844d44515f9455c576db0ba65db4430"
+  },
+  {
+   "slug": "operation/dpms",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/dpms-eng",
+   "title": "Risks and indicators for dealers in precious metals and stones",
+   "kind": "Operational brief",
+   "topics": [
+    "Precious metals and precious stones"
+   ],
+   "published": "2019-07-24",
+   "passages": 17,
+   "text_sha256": "e53259a06c3d83b5827f83a72795b5e208ffe4d4b01fdf3965c7f544e2fcfcda"
+  },
+  {
+   "slug": "operation/exploitation",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/exploitation-eng",
+   "title": "Laundering the proceeds of online child sexual exploitation",
+   "kind": "Operational alert",
+   "topics": [
+    "Child exploitation"
+   ],
+   "published": "2025-11-27",
+   "passages": 26,
+   "text_sha256": "d2df6fec1298b23ef0b737470f85b06f6c0fda0261f6647c234906feda566e55"
+  },
+  {
+   "slug": "operation/iso-osi",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/iso-osi-eng",
+   "title": "Laundering the proceeds of illicit synthetic opioids",
+   "kind": "Operational alert",
+   "topics": [
+    "Drugs"
+   ],
+   "published": "2025-01-23",
+   "passages": 43,
+   "text_sha256": "8121ad6385a1fd859b38cb54cc37eef17692dcea11360f5290d0528f181f643a"
+  },
+  {
+   "slug": "operation/ml-rec",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/ml-rec-eng",
+   "title": "Updated indicators: Laundering the proceeds of crime through underground banking schemes",
+   "kind": "Operational alert",
+   "topics": [
+    "Underground banking"
+   ],
+   "published": "2023-07-25",
+   "passages": 22,
+   "text_sha256": "67356683ba65d1ed58036f830eefaf7310ffa19c915b4b3888cee8b89274b1ff"
+  },
+  {
+   "slug": "operation/oai-dprk",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/oai-dprk-eng",
+   "title": "Democratic People's Republic of Korea's use of the international financial system for money laundering/terrorist financing",
+   "kind": "Operational alert",
+   "topics": [
+    "Sanctions evasion"
+   ],
+   "published": "2017-12-12",
+   "passages": 12,
+   "text_sha256": "4211dc70e0ebf2153995442e538dcf0ffe096095b13eed90f7a8b7b4cb4b5c7e"
+  },
+  {
+   "slug": "operation/oai-hts",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/oai-hts-eng",
+   "title": "Indicators: The laundering of illicit proceeds from human trafficking for sexual exploitation",
+   "kind": "Operational alert",
+   "topics": [
+    "Human trafficking"
+   ],
+   "published": "2016-11-28",
+   "passages": 13,
+   "text_sha256": "7b4a99e61051caa5b7fb0fbee071d47a76188390853fd75c5bd33ed9712d9182"
+  },
+  {
+   "slug": "operation/oai-hts-2021",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/oai-hts-2021-eng",
+   "title": "Updated Indicators: Laundering of proceeds from human trafficking for sexual exploitation",
+   "kind": "Operational alert",
+   "topics": [
+    "Human trafficking"
+   ],
+   "published": "2021-07-30",
+   "passages": 33,
+   "text_sha256": "ff8b74916575c77ee56bd3f3d6a29c1bb6ff91f28c18532d2466929c50681afe"
+  },
+  {
+   "slug": "operation/oai-ml",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/oai-ml-eng",
+   "title": "Professional money laundering through trade and money services businesses",
+   "kind": "Operational alert",
+   "topics": [
+    "Professional money laundering",
+    "Money services businesses"
+   ],
+   "published": "2018-07-18",
+   "passages": 10,
+   "text_sha256": "0eb2b7f91b7350c1d52e33665b8301f3ff0589fc2c1571b165d8b7acea5a57b5"
+  },
+  {
+   "slug": "operation/oai-wildlife",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/oai-wildlife-eng",
+   "title": "Laundering the proceeds of crime from illegal wildlife trade",
+   "kind": "Operational alert",
+   "topics": [
+    "Wildlife crime"
+   ],
+   "published": "2023-01-31",
+   "passages": 22,
+   "text_sha256": "ad68f0a3e65b518632a48ccc20bf5eeb67c74a03897a3a6d72670ebb49473b68"
+  },
+  {
+   "slug": "operation/real",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/real-eng",
+   "title": "Indicators of money laundering in financial transactions related to real estate",
+   "kind": "Operational brief",
+   "topics": [
+    "Real estate"
+   ],
+   "published": "2016-11-14",
+   "passages": 23,
+   "text_sha256": "d92ad9ca95a8bf82f8ec9c56752558706bee72961d0e84e0083d5cf08c07dcd5"
+  },
+  {
+   "slug": "operation/rf",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/rf-eng",
+   "title": "Laundering of the proceeds of romance fraud",
+   "kind": "Operational alert",
+   "topics": [
+    "Fraud"
+   ],
+   "published": "2019-04-09",
+   "passages": 9,
+   "text_sha256": "6dda2d06a747116cd656e3f29a6312adf675b7242718aa24ebe430fa608eb944"
+  },
+  {
+   "slug": "operation/taf",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/taf-eng",
+   "title": "Terrorist activity financing",
+   "kind": "Operational alert",
+   "topics": [
+    "Terrorism"
+   ],
+   "published": "2022-12-15",
+   "passages": 22,
+   "text_sha256": "1737884f15657320096248c450fb9797558bb13206a7804933874d23662dd18b"
+  },
+  {
+   "slug": "operation/tax-fiscale",
+   "url": "https://fintrac-canafe.canada.ca/intel/operation/tax-fiscale-eng",
+   "title": "Laundering the proceeds of tax evasion in real estate",
+   "kind": "Operational alert",
+   "topics": [
+    "Tax evasion",
+    "Real estate"
+   ],
+   "published": "2024-08-01",
+   "passages": 21,
+   "text_sha256": "f64433f3fcd83908034afcbf5bdbfe617418d14301c1c766fcac112604ce4c90"
+  }
+ ]
+}

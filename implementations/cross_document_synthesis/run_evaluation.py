@@ -102,6 +102,18 @@ def _roles(spec: dict[str, Any]) -> dict[str, str]:
     return {role: roles.get(role, spec["model"]) for role in ("generation", "extraction", "judging")}
 
 
+def controls_for(method: str) -> set[str]:
+    """Return the arms a method is paired against.
+
+    A graph arm built with another model (``lightrag@<model>``) also pairs with
+    the original build (``lightrag``), so the two graphs compare directly.
+    """
+    if method == "corrective":
+        return {"dense", "graded-single-pass"}
+    backend, separator, _ = method.partition("@")
+    return {"dense", backend} if separator else {"dense"}
+
+
 def compare(
     reports: list[dict[str, Any]], corpora: dict[str, Corpus], *, corrective_reports: list[dict[str, Any]] | None = None
 ) -> dict[str, Any]:
@@ -118,7 +130,7 @@ def compare(
             continue
         for control in checked:
             a, b = arm["spec"], control["spec"]
-            controls = {"dense", "graded-single-pass"} if a["method"] == "corrective" else {"dense"}
+            controls = controls_for(a["method"])
             if b["method"] not in controls or a["corpus"] != b["corpus"]:
                 continue
             if (
